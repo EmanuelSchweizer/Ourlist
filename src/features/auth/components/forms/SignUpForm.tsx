@@ -4,7 +4,7 @@ import { useSignUpForm } from "@/features/auth/hooks/useSignUpForm";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
-import { AUTH_ERROR_CLASSES, AUTH_INPUT_CLASSES, AUTH_LINK_CLASSES, AUTH_SUBMIT_CLASSES } from "./authStyles";
+import { AUTH_ERROR_CLASSES, AUTH_INPUT_CLASSES, AUTH_LINK_CLASSES, AUTH_SUBMIT_CLASSES } from "../authStyles";
 
 export function SignUpForm() {
     const { error, isSubmitting, handleSubmit } = useSignUpForm();
