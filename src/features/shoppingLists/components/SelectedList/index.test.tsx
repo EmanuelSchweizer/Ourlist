@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { useSession } from 'next-auth/react';
 import { Session } from 'next-auth';
 import { SelectedList } from '.';
+import { MenuSlotProvider } from '@/components/ui/MenuSlot';
 import { useShoppingListsStore } from '../../store';
 import { addListItem, updateListItem, removeListItem } from '../../actions';
 import { showErrorToast } from '@/components/ui/toast';
@@ -261,5 +262,11 @@ describe("SelectedList", () => {
             expect(screen.getByRole("checkbox", { name: /Mark Bread as bought/i })).not.toBeChecked()
             expect(screen.queryByText("28 min")).not.toBeInTheDocument()
         })
+    })
+
+    it("shows the app menu in its header on small screens", () => {
+        render(<MenuSlotProvider menu={<button>app menu</button>}><SelectedList list={exampleShoppingList} /></MenuSlotProvider>)
+
+        expect(screen.getByRole("banner")).toContainElement(screen.getByRole("button", { name: "app menu" }))
     })
 })
