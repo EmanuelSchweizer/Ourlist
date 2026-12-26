@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useShoppingListsStore } from '@/features/shoppingLists/store';
 import { ListItem, ShoppingList } from '@/types';
 import StatisticsPage from './page';
+import { MenuSlotProvider } from '@/components/ui/MenuSlot';
 
 jest.mock("next-auth/react");
 jest.mock("@/features/shoppingLists/actions", () => ({
@@ -111,5 +112,11 @@ describe("statistics page", () => {
         expect(mostBought()).toBeInTheDocument()
         expect(screen.getByRole("img", { name: "Shopping days: Mo 0, Tu 1, We 1, Th 0, Fr 0, Sa 0, Su 0" })).toBeInTheDocument()
         expect(screen.getByRole("img", { name: /^Added vs\. bought: .*W52 2 added, 2 bought$/ })).toBeInTheDocument()
+    })
+
+    it("shows the app menu next to the back button", async () => {
+        render(<MenuSlotProvider menu={<button>app menu</button>}>{await StatisticsPage({ searchParams: Promise.resolve({}) })}</MenuSlotProvider>)
+
+        expect(screen.getByRole("button", { name: "app menu" })).toBeInTheDocument()
     })
 })
