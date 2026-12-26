@@ -23,7 +23,7 @@ export const DeleteItemButton = ({ setIsUpdating, isUpdating, item }: Props) => 
             isIconOnly
             intent="light"
             isDisabled={isUpdating}
-            className="-me-3 size-11 min-w-11 shrink-0 rounded-[14px] text-muted hover:bg-red-50 hover:text-red-600 transition-opacity opacity-100 [@media(hover:hover)]:opacity-0 group-hover:opacity-100! group-focus-within:opacity-100!"
+            className="-me-3 size-11 min-w-11 shrink-0 rounded-[14px] text-muted hover:bg-danger/10 hover:text-danger transition-opacity opacity-100 [@media(hover:hover)]:opacity-0 group-hover:opacity-100! group-focus-within:opacity-100!"
             onPress={handleDelete}
         >
             <MdDeleteOutline size={18} aria-hidden />
