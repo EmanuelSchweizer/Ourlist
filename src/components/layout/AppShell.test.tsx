@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import { AppShell } from './AppShell';
+import { MenuSlot } from '@/components/ui/MenuSlot';
 import { logout } from '@/features/auth/actions/logout';
 import { useShoppingListsStore } from '@/features/shoppingLists/store';
 import { signOut, useSession } from 'next-auth/react';
@@ -221,5 +222,13 @@ describe("AppShell", () => {
         await user.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Statistics" }))
 
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    })
+
+    it("hands the menu button to pages with their own header", () => {
+        signIn();
+        (usePathname as jest.Mock).mockReturnValue("/statistics");
+        render(<AppShell><MenuSlot /></AppShell>)
+
+        expect(within(screen.getByRole("main")).getByRole("button", { name: "open sidebar" })).toBeInTheDocument()
     })
 })
