@@ -1,8 +1,10 @@
 import { ShoppingList } from "@/types"
 import { ListItemRow } from "./ListItemRow"
 import { NewItem } from "./NewItem"
-import { BoughtItemsAccordion } from "./BoughtItemsAccordion"
+import { JustBought } from "./JustBought"
 import { useBoughtTransition } from "./useBoughtTransition"
+import { useNow } from "../../../hooks/useNow"
+import { isVisible } from "../../../visibility"
 
 interface Props {
     selectedList: ShoppingList
@@ -11,13 +13,14 @@ interface Props {
 export const ListItems = ({ selectedList }: Props) => {
     const items = selectedList?.items ?? []
     const { isPending, isLeaving } = useBoughtTransition(items)
+    const now = useNow()
 
     const unboughtItems = items
         .filter((item) => !item.bought || isPending(item.id) || isLeaving(item.id))
         .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
 
     const boughtItems = items
-        .filter((item) => item.bought && !isPending(item.id) && !isLeaving(item.id))
+        .filter((item) => item.bought && !isPending(item.id) && !isLeaving(item.id) && isVisible(item, now))
         .sort((a, b) => new Date(b.boughtAt ?? b.updatedAt).getTime() - new Date(a.boughtAt ?? a.updatedAt).getTime())
 
     return (
@@ -44,7 +47,7 @@ export const ListItems = ({ selectedList }: Props) => {
                         </div>
                     </div>
                 ))}
-                {boughtItems.length > 0 && <BoughtItemsAccordion items={boughtItems} />}
+                {boughtItems.length > 0 && <JustBought items={boughtItems} now={now} />}
             </div>
             <NewItem list={selectedList} />
         </div>
