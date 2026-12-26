@@ -1,39 +1,51 @@
 "use client";
 
-import { FaBasketShopping } from "react-icons/fa6";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { LuShoppingBasket } from "react-icons/lu";
 import { ConnectionStatus } from "@/features/shoppingLists/components/ConnectionStatus";
+import { Avatar } from "@/components/ui/Avatar";
+import { DesktopNav } from "./DesktopNav";
 import { SideBarMenu } from "./SideBarMenu";
 
+// A top bar on small screens. For signed in users it becomes a sidebar on large screens.
 export const AppShell = ({ children }: Readonly<{ children: React.ReactNode }>) => {
-  const { status } = useSession();
+  const { data: session, status } = useSession();
+  const isSignedIn = status === "authenticated";
+  const userName = session?.user?.name?.trim() || "?";
 
   return (
-    <>
-      <header className="sticky inset-x-0 top-0 z-20 bg-background">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex min-h-11 items-center gap-2.5 font-display text-[22px] font-extrabold text-ink">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-white">
-                <FaBasketShopping className="size-5" aria-hidden />
-              </span>
-              Ourlist
-            </Link>
-            {status === "authenticated" ? (
-              <div className="flex items-center gap-3">
+    <div className={`flex min-h-0 flex-1 flex-col ${isSignedIn ? "lg:flex-row" : ""}`}>
+      <header
+        className={`z-20 flex shrink-0 items-center justify-between gap-3 px-5 pt-5 pb-2 ${
+          isSignedIn ? "lg:w-62 lg:flex-col lg:items-stretch lg:justify-start lg:gap-1.5 lg:border-r lg:border-border lg:bg-white lg:px-4 lg:py-[22px]" : ""
+        }`}
+      >
+        <Link href="/" className="flex min-h-11 items-center gap-2.5 font-display text-[22px] font-extrabold text-ink lg:px-1.5 lg:pb-3">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-white">
+            <LuShoppingBasket className="size-[22px]" aria-hidden />
+          </span>
+          Ourlist
+        </Link>
+        {isSignedIn ? (
+          <>
+            <DesktopNav />
+            <div className="flex items-center gap-2 lg:mt-auto lg:gap-2.5 lg:px-1.5 lg:pt-2">
+              <Avatar name={userName} className="hidden size-10 shrink-0 text-[17px] lg:inline-flex" />
+              <div className="flex min-w-0 flex-col lg:flex-1">
+                <strong className="hidden truncate text-sm lg:block">{userName}</strong>
                 <ConnectionStatus />
-                <SideBarMenu />
               </div>
-            ) : (
-              <Link href="/signIn" className="text-sm font-semibold text-primary hover:text-primary-hover underline">
-                Sign in
-              </Link>
-            )}
-          </div>
-        </div>
+              <SideBarMenu />
+            </div>
+          </>
+        ) : (
+          <Link href="/signIn" className="text-sm font-semibold text-primary hover:text-primary-hover underline">
+            Sign in
+          </Link>
+        )}
       </header>
-      <main className="flex-1 min-h-0 overflow-hidden">{children}</main>
-    </>
+      <main className="min-h-0 min-w-0 flex-1 overflow-hidden">{children}</main>
+    </div>
   );
 };
