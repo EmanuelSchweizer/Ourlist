@@ -5,5 +5,7 @@ export function getReturnPath(): string {
 
     // Resolving catches every spelling that would leave this website.
     const target = new URL(callbackUrl, window.location.origin);
-    return target.origin === window.location.origin ? `${target.pathname}${target.search}` : "/";
+    // A path starting with two slashes is read as another website when it is opened.
+    const isOwnPage = target.origin === window.location.origin && !target.pathname.startsWith("//");
+    return isOwnPage ? `${target.pathname}${target.search}` : "/";
 }
