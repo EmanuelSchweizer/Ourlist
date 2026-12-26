@@ -62,7 +62,7 @@ export const OptionsButton = ({ list }: Props) => {
                             <Label>Manage Participants</Label>
                         </Dropdown.Item>}
                         <Dropdown.Item id="delete-list" textValue="Delete list" variant="danger">
-                            <MdDeleteOutline size={18} className="text-red-400" aria-hidden />
+                            <MdDeleteOutline size={18} className="text-danger" aria-hidden />
                             <Label>Delete List</Label>
                         </Dropdown.Item>
                     </Dropdown.Menu>
