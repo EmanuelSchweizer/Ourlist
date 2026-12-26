@@ -3,6 +3,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { signUp } from "@/features/auth/actions/signUp";
+import { getReturnPath } from "../lib/returnPath";
+import { useEnterApp } from "./useEnterApp";
 
 export const PASSWORD_RULES_MESSAGE = "Password must be 8-100 characters, including uppercase, lowercase, a number and a special character.";
 
@@ -60,6 +62,7 @@ function isStrongPassword(password: string): boolean {
 
 export function useSignUpForm() {
     const router = useRouter();
+    const enterApp = useEnterApp();
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -101,9 +104,7 @@ export function useSignUpForm() {
                 return;
             }
 
-            router.refresh();
-            await new Promise(resolve => setTimeout(resolve, 100));
-            router.push("/");
+            await enterApp(getReturnPath());
         } catch {
             setError(GENERIC_SIGN_UP_ERROR);
         } finally {
