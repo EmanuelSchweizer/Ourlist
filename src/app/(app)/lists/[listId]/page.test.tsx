@@ -68,6 +68,26 @@ describe("list page", () => {
         expect(mockReplace).not.toHaveBeenCalled()
     })
 
+    it("charts the purchases of the list beside the items", async () => {
+        const boughtAt = new Date()
+        const milk = {
+            id: 1,
+            name: "Milk",
+            bought: true,
+            createdAt: boughtAt,
+            updatedAt: boughtAt,
+            listId: 1,
+            createdByUser: { id: 1, name: "TestUser" },
+            boughtByUser: { id: 1, name: "TestUser" },
+            boughtAt,
+        }
+        useShoppingListsStore.setState({ shoppingLists: [{ ...lists[0], items: [milk] }] })
+        await renderListPage("1")
+
+        expect(screen.getByRole("img", { name: /^Who shops/ })).toBeInTheDocument()
+        expect(screen.getByRole("img", { name: /^Bought per week/ })).toBeInTheDocument()
+    })
+
     it("links 'All lists' to the home page", async () => {
         await renderListPage("1")
 
