@@ -8,9 +8,40 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Ourlist — shared shopping lists with real-time sync. This repo is the Next.js
 (App Router) frontend only; the backend is a separate ASP.NET Core (.NET 10) API
-([ShoppingList_WebAPI](https://github.com/EmanuelSchweizer/ShoppingList_WebAPI.git)),
-already deployed. Stack: TypeScript, HeroUI, Tailwind, NextAuth, Zustand, Jest.
-Real-time sync (SignalR) is planned but not yet implemented on the frontend.
+([Ourlist_WebAPI](https://github.com/EmanuelSchweizer/Ourlist_WebAPI)),
+already deployed. Stack: TypeScript, HeroUI, Tailwind, NextAuth, Zustand,
+SignalR, Jest.
+
+## Workflow
+
+For every feature, in this order:
+
+1. **Tests first.** Write the tests for the new behavior, run them and see them
+   fail for the expected reason. Only then write the feature.
+2. **Implement** just enough to make the tests pass, following the clean code
+   principles below.
+3. **Validation loop** after every implementation: lint, test and build, fix
+   what fails, and repeat until all three succeed. Never weaken, skip or delete
+   a test just to make it pass.
+4. **Review** once at the end of the feature, then give the user suggestions for
+   improvement.
+
+```bash
+npm run lint && npm test && npm run build
+```
+
+The review covers **only the code of the feature just built** (its diff and new
+files). Never scan the whole project. Present the suggestions to the user and
+let them decide; don't apply them unasked.
+
+## Clean code
+
+- Meaningful names that say what something does.
+- Small components and functions with a single responsibility.
+- No duplication; extract shared logic into hooks or `lib/`.
+- Keep it simple: no abstractions or features nobody asked for.
+- Prefer early returns to deep nesting.
+- No dead or commented-out code or unused imports. Comments explain why, not what.
 
 ## Commands
 
@@ -24,9 +55,11 @@ Real-time sync (SignalR) is planned but not yet implemented on the frontend.
 
 ## Env vars
 
-`API_URL`, `BACKEND_API_KEY` (see `.env.example`), plus NextAuth's
+`API_URL`, `BACKEND_API_KEY`, `NEXT_PUBLIC_SIGNALR_URL` and
+`NEXT_PUBLIC_DEMO_ADMIN_EMAIL` (see `.env.example`), plus NextAuth's
 `NEXTAUTH_SECRET`/`NEXTAUTH_URL` and `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`
-for the Google provider.
+for the Google provider. `NEXT_PUBLIC_*` values are built into the bundle and
+visible in the browser, so never put secrets there. Never commit `.env`.
 
 ## Architecture
 
@@ -56,6 +89,15 @@ Three data-fetching paths, pick based on where the code runs:
   responses are sometimes HTML and `.json()` would mask the real error.
 - 204 / empty bodies are special-cased (e.g. logout returns `NoContent`).
 
+### Live updates (`src/features/shoppingLists/SocketConnection.tsx`)
+
+The browser connects to the backend's SignalR hub directly and calls `JoinList`
+for every loaded list. It gets the access token from `/api/signalr-token`, the
+one place where a token reaches the client. `ItemAdded`, `ItemUpdated` and
+`ItemDeleted` are written into the Zustand store. The sender receives its own
+events too, so `addListItem` ignores duplicates. Only list items are live. Event
+names and payloads are a contract with the backend.
+
 ### Error handling (`src/lib/server/action.ts`)
 
 Every server action is wrapped in `createAction(fn, fallbackMessage)` instead
@@ -71,7 +113,7 @@ other backend error shapes fall through to the action's fallback message.
 
 NextAuth with the JWT strategy. `accessToken`/`refreshToken` live only in the
 JWT, never copied onto the `session` object — otherwise they'd be readable
-client-side via `useSession()`. Refresh happens inside the `jwt` callback
+client-side via `useSession()` (see Live updates for the one exception). Refresh happens inside the `jwt` callback
 (Server Components can't write cookies) and is driven by decoding the `exp`
 claim from the JWT rather than a hardcoded TTL, with a 60s buffer before
 treating a token as expired. The Google branch is gated on
@@ -98,9 +140,10 @@ source of truth for fetched data.
 
 ### UI
 
-HeroUI components are only imported inside `src/components/ui/`; everywhere
-else uses the local wrappers (`Button`, `Input`, `toast.ts` helpers, etc.) so
-swapping the UI library later is a one-file change. The custom `Button`'s
+In new code, use the local wrappers in `src/components/ui/` (`Button`, `Input`,
+`toast.ts` helpers, etc.) instead of importing HeroUI, so swapping the UI library
+stays cheap. Several existing files still import HeroUI directly, mostly for
+components without a wrapper. The custom `Button`'s
 prop for style variant is `intent`, not `variant` (HeroUI already owns that
 name).
 
@@ -116,10 +159,16 @@ ignore list and would otherwise keep blocking ESM packages
 `jest.config.ts` and must mirror `tsconfig.json`. Manual mocks for
 `next/navigation` and `next-auth/react` live in `__mocks__/`.
 
-## Known gaps (see `src/docs/NOTES.md`)
+## Deployment
+
+`.github/workflows/ci.yml` runs lint and tests on pull requests to `main`. A
+push to `main` runs them again and, if they pass, deploys to Railway. CI does
+not run `npm run build`, so build locally.
+
+## Known gaps
 
 - No request validation (e.g. Zod) in `createAction` — server actions are
   effectively public endpoints right now.
-- Real-time sync (SignalR) is designed (room-per-user, permissions re-checked
-  per broadcast) but not yet wired up on the frontend.
 - `parseErrorMessage` doesn't cover every backend error shape.
+- `src/docs/NOTES.md` is partly outdated (e.g. TanStack Query and a SignalR room
+  per user, neither of which exists). Trust the code over it.
