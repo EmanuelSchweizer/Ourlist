@@ -62,5 +62,32 @@ describe("SignIn page", () => {
         await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/'))
     })
 
+    it("opens a demo account without any input", async () => {
+        const user = userEvent.setup()
+        mockSignIn.mockResolvedValue({ error: null, ok: true, status: 200, url: null })
+        render(<SignInPage />)
+
+        await user.click(screen.getByRole('button', { name: /Try the demo/i }))
+
+        expect(mockSignIn).toHaveBeenCalledWith('demo', { redirect: false })
+        await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/'))
+        expect(mockRefresh).toHaveBeenCalled()
+    })
+
+    it.each([
+        ["is rejected", () => mockSignIn.mockResolvedValue({ error: 'CredentialsSignin', ok: false })],
+        ["fails", () => mockSignIn.mockRejectedValue(new Error('network'))],
+    ])("shows an error when the demo sign in %s", async (_, arrange) => {
+        const user = userEvent.setup()
+        arrange()
+        render(<SignInPage />)
+
+        await user.click(screen.getByRole('button', { name: /Try the demo/i }))
+
+        expect(await screen.findByText(/The demo is not available right now/i)).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /Try the demo/i })).toBeEnabled()
+        expect(mockPush).not.toHaveBeenCalled()
+    })
+
     //other testcases implemented in SignInForm.test.tsx
 })
