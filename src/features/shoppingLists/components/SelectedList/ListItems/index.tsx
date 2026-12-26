@@ -4,7 +4,7 @@ import { NewItem } from "./NewItem"
 import { JustBought } from "./JustBought"
 import { useBoughtTransition } from "./useBoughtTransition"
 import { useNow } from "../../../hooks/useNow"
-import { isVisible } from "../../../visibility"
+import { isVisible } from "../../../lib/visibility"
 
 interface Props {
     selectedList: ShoppingList
