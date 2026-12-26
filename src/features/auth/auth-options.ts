@@ -11,6 +11,7 @@ type UserResponse = {
     user?: User;
     token?: string;
     refreshToken?: string;
+    demoExpiresAt?: string;
 };
 
 export const authOptions: NextAuthOptions = {
@@ -23,8 +24,8 @@ export const authOptions: NextAuthOptions = {
     callbacks: {
         async jwt({ token, user, account }) {
 
-            //login with credentials
-            if (user && account?.provider === "credentials") {
+            //login with credentials or as demo user
+            if (user && account?.type === "credentials") {
                 return {
                     ...token,
                     userId: user.id,
@@ -32,7 +33,8 @@ export const authOptions: NextAuthOptions = {
                     accessToken: user.accessToken,
                     refreshToken: user.refreshToken,
                     expiresAt: getExpiryFromJwt(user.accessToken),
-                    roleName: user.roleName
+                    roleName: user.roleName,
+                    demoExpiresAt: user.demoExpiresAt
                 };
             }
 
@@ -123,17 +125,19 @@ export const authOptions: NextAuthOptions = {
                         }),
                     });
 
-                    if (!data.user?.id || !data.user.email) return null;
-
-                    return {
-                        id: String(data.user.id),
-                        name: data.user.name,
-                        email: data.user.email,
-                        isAdmin: data.user.roleName === "admin" || data.user.roleName === "demoAdmin",
-                        accessToken: data.token,
-                        refreshToken: data.refreshToken,
-                        roleName: data.user.roleName
-                    };
+                    return toAuthUser(data);
+                } catch {
+                    return null;
+                }
+            },
+        }),
+        CredentialsProvider({
+            id: "demo",
+            name: "Demo",
+            credentials: {},
+            async authorize() {
+                try {
+                    return toAuthUser(await serverFetch<UserResponse>("/User/demo", { method: "POST" }));
                 } catch {
                     return null;
                 }
@@ -144,6 +148,21 @@ export const authOptions: NextAuthOptions = {
             clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
         }),
     ],
+}
+
+function toAuthUser(data: UserResponse) {
+    if (!data.user?.id || !data.user.email) return null;
+
+    return {
+        id: String(data.user.id),
+        name: data.user.name,
+        email: data.user.email,
+        isAdmin: data.user.roleName === "admin" || data.user.roleName === "demoAdmin",
+        accessToken: data.token,
+        refreshToken: data.refreshToken,
+        roleName: data.user.roleName,
+        demoExpiresAt: data.demoExpiresAt ? Date.parse(data.demoExpiresAt) : undefined,
+    };
 }
 
 function getExpiryFromJwt(token?: string): number | undefined {
