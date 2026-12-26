@@ -68,10 +68,16 @@ const exampleShoppingList: ShoppingList = {
     ownerName: "TestUser"
 }
 
+// Feeds the list from the store into the prop, like the list page does.
+const ListFromStore = () => {
+    const list = useShoppingListsStore((state) => state.shoppingLists[0])
+    return <SelectedList list={list} />
+}
+
 describe("SelectedList", () => {
     beforeEach(() => {
         jest.resetAllMocks();
-        useShoppingListsStore.setState({ shoppingLists: [], selectedListId: null });
+        useShoppingListsStore.setState({ shoppingLists: [] });
         mockUseSession.mockReturnValue({
             data: {
                 user: {
@@ -89,8 +95,8 @@ describe("SelectedList", () => {
 
     it("renders the items of the selected list", async () => {
         const user = userEvent.setup()
-        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList], selectedListId: 1 })
-        render(<SelectedList />)
+        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList] })
+        render(<ListFromStore />)
 
         expect(screen.getByDisplayValue("Milk")).toBeInTheDocument()
         expect(screen.getByRole("checkbox", { name: /Mark Milk as bought/i })).not.toBeChecked()
@@ -105,8 +111,8 @@ describe("SelectedList", () => {
     })
 
     it("shows a placeholder when the selected list has no items", () => {
-        useShoppingListsStore.setState({ shoppingLists: [{ ...exampleShoppingList, items: [] }], selectedListId: 1 })
-        render(<SelectedList />)
+        useShoppingListsStore.setState({ shoppingLists: [{ ...exampleShoppingList, items: [] }] })
+        render(<ListFromStore />)
 
         expect(screen.getByText("No items yet")).toBeInTheDocument()
         expect(screen.queryByDisplayValue("Milk")).not.toBeInTheDocument()
@@ -127,8 +133,8 @@ describe("SelectedList", () => {
                 boughtAt: null,
             }
         })
-        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList], selectedListId: 1 })
-        render(<SelectedList />)
+        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList] })
+        render(<ListFromStore />)
 
         const newItemInput = screen.getByPlaceholderText("Enter new item...")
         await user.type(newItemInput, "Eggs")
@@ -143,8 +149,8 @@ describe("SelectedList", () => {
         mockUpdateListItem.mockResolvedValue({
             success: true, data: { ...exampleItems[0], name: "Oat Milk" }
         })
-        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList], selectedListId: 1 })
-        render(<SelectedList />)
+        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList] })
+        render(<ListFromStore />)
 
         const nameInput = screen.getByDisplayValue("Milk")
         await user.clear(nameInput)
@@ -160,8 +166,8 @@ describe("SelectedList", () => {
     it("deletes an item", async () => {
         const user = userEvent.setup()
         mockRemoveListItem.mockResolvedValue({ success: true, data: undefined })
-        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList], selectedListId: 1 })
-        render(<SelectedList />)
+        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList] })
+        render(<ListFromStore />)
 
         expect(screen.getByDisplayValue("Milk")).toBeInTheDocument()
         const [deleteMilkButton] = screen.getAllByRole("button", { name: /delete item button/i })
@@ -177,8 +183,8 @@ describe("SelectedList", () => {
         mockUpdateListItem.mockResolvedValue({
             success: true, data: { ...exampleItems[0], bought: true }
         })
-        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList], selectedListId: 1 })
-        render(<SelectedList />)
+        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList] })
+        render(<ListFromStore />)
 
         await user.click(screen.getByRole("checkbox", { name: /Mark Milk as bought/i }))
 
@@ -192,8 +198,8 @@ describe("SelectedList", () => {
         const user = userEvent.setup()
         let resolveUpdate: (value: { success: false; message: string }) => void
         mockUpdateListItem.mockReturnValue(new Promise((resolve) => { resolveUpdate = resolve }))
-        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList], selectedListId: 1 })
-        render(<SelectedList />)
+        useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList] })
+        render(<ListFromStore />)
 
         await user.click(screen.getByRole("checkbox", { name: /Mark Milk as bought/i }))
 
