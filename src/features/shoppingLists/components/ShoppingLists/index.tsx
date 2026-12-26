@@ -1,19 +1,18 @@
 "use client"
 
-import { useEffect } from "react"
 import { useShoppingListsStore } from "../../store"
 import { ShoppingListRow } from "./ShoppingListRow"
 import { AddNewListButton } from "./AddNewListButton"
 
-export const ShoppingLists = () => {
-    const { fetchShoppingLists, shoppingLists, selectedListId } = useShoppingListsStore()
+interface Props {
+    activeListId?: number
+}
 
-    useEffect(() => {
-        fetchShoppingLists()
-    }, [fetchShoppingLists])
+export const ShoppingLists = ({ activeListId }: Props) => {
+    const shoppingLists = useShoppingListsStore((state) => state.shoppingLists)
 
     return (
-        <div className={`${selectedListId ? "w-full sm:flex hidden" : "w-full"} h-full flex flex-col min-h-0`}>
+        <div className="w-full h-full flex flex-col min-h-0">
             <div className="flex items-center justify-between w-full pe-4">
                 <h2 className="text-xl font-bold text-start text-gray-800 m-2 shrink-0">My Lists</h2>
                 <AddNewListButton />
@@ -28,7 +27,7 @@ export const ShoppingLists = () => {
                             new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
                         )
                         .map((l, i, arr) => (
-                            <ShoppingListRow key={l.id} list={l} isLast={i === arr.length - 1} />
+                            <ShoppingListRow key={l.id} list={l} isActive={l.id === activeListId} isLast={i === arr.length - 1} />
                         ))
                 }
             </div >
