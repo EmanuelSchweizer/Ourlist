@@ -9,37 +9,43 @@ which is deleted on log out or after 2 hours.
 
 ## Screenshots
 
-The screenshots show the previous design.
-
 <p align="center">
-  <img src="docs/screenshots/desktop-lists.png" alt="Ourlist on desktop with lists, items, activity feed and purchase chart" width="820">
+  <img src="docs/screenshots/homescreen.png" alt="Start page on desktop with three lists, statistics teaser and recent activity" width="820">
 </p>
 
-The main view on desktop: your lists on the left, the open list in the middle,
-and on the right the activity feed and a chart of who bought what. The green
-"Live" badge in the top right means live updates are connected.
+The start page on desktop: navigation and lists in the sidebar, the most
+recently changed list as a large card, and on the right the statistics teaser
+and recent activity.
+
+### Lists, sharing and statistics
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/shoppinglist.png" alt="A list with open and just bought items and its charts" width="400"><br><sub>A list with its purchase charts</sub></td>
+    <td align="center"><img src="docs/screenshots/sharelist.png" alt="Dialog with participants and invite link" width="400"><br><sub>Share a list with an invite link</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/statistics.png" alt="Statistics page with several charts" width="400"><br><sub>Statistics, filtered by list and period</sub></td>
+    <td align="center"><img src="docs/screenshots/adminpanel.png" alt="Admin panel with a user table" width="400"><br><sub>Admin panel (demo data, read-only for the demo admin)</sub></td>
+  </tr>
+</table>
 
 ### On the phone
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/mobile-lists.png" alt="My lists" width="220"><br><sub>My lists with<br>bought / total</sub></td>
-    <td align="center"><img src="docs/screenshots/mobile-list.png" alt="A list with open and bought items" width="220"><br><sub>A list, bought items<br>are collapsed below</sub></td>
-    <td align="center"><img src="docs/screenshots/mobile-activity.png" alt="List activity and purchase chart" width="220"><br><sub>Activity and chart<br>for one list</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/mobile-participants.png" alt="Manage participants of a list" width="220"><br><sub>Share a list and<br>manage participants</sub></td>
-    <td align="center"><img src="docs/screenshots/mobile-menu.png" alt="Side menu" width="220"><br><sub>Menu with<br>admin panel</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/screenshots/homescreen-mobile.png" alt="Start page on the phone" width="220"><br><sub>All lists</sub></td>
+    <td align="center"><img src="docs/screenshots/shoppinglist-mobile.png" alt="A list on the phone" width="220"><br><sub>A list, just bought<br>items below</sub></td>
+    <td align="center"><img src="docs/screenshots/statistics-mobile.png" alt="Statistics on the phone" width="220"><br><sub>Statistics</sub></td>
   </tr>
 </table>
 
-### Sign in and admin
+### Sign in
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/sign-in.png" alt="Sign in page" width="400"><br><sub>Sign in with email or Google</sub></td>
-    <td align="center"><img src="docs/screenshots/admin-panel.png" alt="Admin panel with a user table" width="400"><br><sub>Admin panel (demo users, read-only for the demo admin)</sub></td>
+    <td align="center"><img src="docs/screenshots/login.png" alt="Sign in page with demo button" width="400"><br><sub>Email, Google or the demo</sub></td>
+    <td align="center"><img src="docs/screenshots/login-mobile.png" alt="Sign in page on the phone" width="220"><br><sub>Sign in on the phone</sub></td>
   </tr>
 </table>
 
