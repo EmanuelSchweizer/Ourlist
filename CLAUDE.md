@@ -68,6 +68,15 @@ Feature-based structure under `src/features/<domain>/` (`actions.ts`, `hooks/`,
 no logic beyond `layout.tsx`/`error.tsx`/`loading.tsx`. Layout components may
 import from features; features must never import from layout.
 
+Routes:
+- `(app)/`: `/` (overview), `/lists/[listId]`, `/statistics` and `/admin`. Its
+  layout loads the lists, mounts `SocketConnection` and renders
+  `components/layout/AppShell` (top bar, sidebar for signed in users on large
+  screens). It stays mounted between pages, so SignalR does not reconnect.
+- `(auth)/`: `/signIn` and `/signUp`, in the same `AppShell`.
+- There is no footer. `/lists/*` and `/statistics` bring their own header on
+  small screens, and `AppShell` hides its top bar there.
+
 Three data-fetching paths, pick based on where the code runs:
 - Initial page data: Server Component → `authFetch`/`serverFetch` directly.
 - Form submit / mutation: Server Action (`features/*/actions.ts`) → `authFetch`.
@@ -91,8 +100,9 @@ Three data-fetching paths, pick based on where the code runs:
 
 ### Live updates (`src/features/shoppingLists/SocketConnection.tsx`)
 
-The browser connects to the backend's SignalR hub directly and calls `JoinList`
-for every loaded list. It gets the access token from `/api/signalr-token`, the
+`SocketConnection` is mounted once, in `app/(app)/layout.tsx`. The browser
+connects to the backend's SignalR hub directly and calls `JoinList` for every
+loaded list; it reconnects when the set of list ids changes. It gets the access token from `/api/signalr-token`, the
 one place where a token reaches the client. `ItemAdded`, `ItemUpdated` and
 `ItemDeleted` are written into the Zustand store. The sender receives its own
 events too, so `addListItem` ignores duplicates. Only list items are live. Event
@@ -126,7 +136,7 @@ editing it.
 
 `src/middleware.ts` protects everything except `/signIn`, `/signUp`,
 `/api/auth/*`, and static assets. Paths listed in `SERVER_FETCH_PATHS`
-(currently `/` and `/admin`) hit `/api/auth/session` first to force NextAuth's
+(`/`, `/lists`, `/statistics` and `/admin`) hit `/api/auth/session` first to force NextAuth's
 own refresh logic to run and write a refreshed cookie, since `authFetch` reads
 the JWT cookie directly and never triggers that refresh itself.
 
@@ -134,9 +144,21 @@ the JWT cookie directly and never triggers that refresh itself.
 
 Each feature that needs it has its own Zustand store (e.g.
 `features/shoppingLists/store.ts`) holding server data fetched via that
-feature's actions, plus small bits of UI state (e.g. `selectedListId`). There
-is no separate query-cache library in this codebase — the store itself is the
-source of truth for fetched data.
+feature's actions, plus small bits of UI state (`hasLoaded`, `isConnected`).
+There is no separate query-cache library in this codebase — the store itself is
+the source of truth for fetched data.
+
+- The open list comes from the URL, not from the store. An unknown id may only
+  redirect once `hasLoaded` is true.
+- Renaming a list returns `items: []`, so `updateShoppingList` keeps the loaded
+  items.
+- Derived data (list summaries, suggestions, the 30 minutes a bought item stays
+  visible, statistics) is computed in pure functions that take `now` as a
+  parameter; components get it from `useNow`.
+- Date fields are typed as `Date` but arrive as strings; wrap them in
+  `new Date(...)`.
+- `features/statistics` has no store or actions of its own; it computes from the
+  shopping lists store and draws with Chart.js (`react-chartjs-2`).
 
 ### UI
 
@@ -146,6 +168,14 @@ stays cheap. Several existing files still import HeroUI directly, mostly for
 components without a wrapper. The custom `Button`'s
 prop for style variant is `intent`, not `variant` (HeroUI already owns that
 name).
+
+Colors, fonts (Bricolage Grotesque for headings, Inter for text) and the HeroUI
+theme variables are defined in `src/app/globals.css`. Use these tokens
+(`primary`, `ink`, `muted`, `border`, `control-border`, `danger`, `success`, …)
+rather than Tailwind palette colors like `violet-*` or `gray-*`. A canvas cannot
+resolve CSS variables, so charts read them with `themeColor`.
+
+`body` does not scroll, so every page needs its own scroll container.
 
 ## Testing
 
@@ -157,7 +187,8 @@ ignore list and would otherwise keep blocking ESM packages
 `@internationalized`) from being transformed. Path aliases
 (`@/components`, `@/lib`, `@/types`, `@/store`, `@/features`) are mapped in
 `jest.config.ts` and must mirror `tsconfig.json`. Manual mocks for
-`next/navigation` and `next-auth/react` live in `__mocks__/`.
+`next/navigation`, `next-auth/react` and `react-chartjs-2` (jsdom has no
+canvas) live in `__mocks__/`.
 
 ## Deployment
 
