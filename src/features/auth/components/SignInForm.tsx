@@ -3,6 +3,7 @@
 import { useSignInForm } from "@/features/auth/hooks/useSignInForm";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { AUTH_ERROR_CLASSES, AUTH_INPUT_CLASSES, AUTH_SUBMIT_CLASSES } from "./authStyles";
 
 export function SignInForm(){
     const { error, isSubmitting, handleSubmit } = useSignInForm();
@@ -10,25 +11,27 @@ export function SignInForm(){
     return (
         <form 
         onSubmit={(e) => void handleSubmit(e)} 
-        className="w-full mt-8 text-xl text-black font-semibold flex flex-col space-y-4">
+        className="flex w-full flex-col gap-3">
             <Input
                 type="email"
                 name="email"
+                className={AUTH_INPUT_CLASSES}
                 placeholder="Email"
             />
             <Input
                 type="password"
                 name="password"
+                className={AUTH_INPUT_CLASSES}
                 placeholder="Password"
             />
-            {error && <span className="p-1 mb-2 text-sm font-medium text-red-700 bg-red-500/15 rounded-md">
+            {error && <span className={AUTH_ERROR_CLASSES}>
                 {error}
                 </span>}
             <Button
                 intent="primary"
                 type="submit"
                 isDisabled={isSubmitting}
-                className={"w-full"}
+                className={AUTH_SUBMIT_CLASSES}
             >
                 {isSubmitting ? "Logging in..." : "Log In"}
             </Button>
