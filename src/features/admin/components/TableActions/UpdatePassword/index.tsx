@@ -18,6 +18,7 @@ export const UpdateUserPasswort = ({ user }: Props) => {
                 aria-label="update password button"
                 size="sm"
                 isIconOnly
+                className="min-w-11"
                 intent="secondary"
             >
                 <IoKeyOutline size={20} height={20} />
