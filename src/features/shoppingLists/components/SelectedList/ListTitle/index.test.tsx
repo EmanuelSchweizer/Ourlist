@@ -77,9 +77,9 @@ describe("ListTitle", () => {
     it("shows the avatars of all participants", () => {
         render(<ListTitle selectedList={list} />)
 
-        expect(screen.getByTitle("Dana")).toBeInTheDocument()
-        expect(screen.getByTitle("Emanuel")).toBeInTheDocument()
-        expect(screen.getByTitle("Mia")).toBeInTheDocument()
+        expect(screen.getByRole("img", { name: "Dana" })).toBeInTheDocument()
+        expect(screen.getByRole("img", { name: "Emanuel" })).toBeInTheDocument()
+        expect(screen.getByRole("img", { name: "Mia" })).toBeInTheDocument()
     })
 
     it("links to the statistics of this list", () => {
