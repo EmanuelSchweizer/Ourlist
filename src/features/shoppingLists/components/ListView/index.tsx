@@ -1,14 +1,11 @@
 "use client"
 
 import { useEffect } from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { MdArrowBack } from "react-icons/md"
-import { DefaultPageLayout } from "@/components/ui/DefaultPageLayout"
 import { ErrorScreen } from "@/components/ui/ErrorScreen"
 import { LoadingScreen } from "@/components/ui/LoadingScreen"
 import { useShoppingListsStore } from "../../store"
-import { ListActivity } from "../ListActivity"
+import { PurchaseChart } from "../ListActivity/PurchaseChart"
 import { SelectedList } from "../SelectedList"
 
 interface Props {
@@ -33,22 +30,8 @@ export const ListView = ({ listId }: Props) => {
     if (!list) return <LoadingScreen />
 
     return (
-        <DefaultPageLayout className="w-full sm:grid sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-4">
-            <div className="h-full min-h-0 flex flex-col">
-                <Link
-                    href="/"
-                    className="lg:hidden my-1 flex h-11 shrink-0 items-center gap-1 self-start rounded-full border border-border bg-white ps-3 pe-4 font-semibold text-ink"
-                >
-                    <MdArrowBack size={20} aria-hidden />
-                    All lists
-                </Link>
-                <div className="flex-1 min-h-0">
-                    <SelectedList list={list} />
-                </div>
-            </div>
-            <div className="hidden sm:block sm:h-full sm:min-h-0">
-                <ListActivity list={list} />
-            </div>
-        </DefaultPageLayout>
+        <div className="mx-auto h-full min-h-0 w-full max-w-7xl lg:px-8 lg:py-7">
+            <SelectedList list={list} aside={<PurchaseChart selectedList={list} />} />
+        </div>
     )
 }
