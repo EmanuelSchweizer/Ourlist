@@ -2,9 +2,13 @@ import { Button } from "@/components/ui/Button"
 import { Modal } from "@heroui/react"
 import { FaChartPie } from "react-icons/fa";
 import { ListActivity } from "../../ListActivity";
+import { ShoppingList } from "@/types";
 
+interface Props {
+    list: ShoppingList
+}
 
-export const ShowListActivityButton = () => {
+export const ShowListActivityButton = ({ list }: Props) => {
     return (<Modal>
         <Button
             aria-label="list activity button"
@@ -24,7 +28,7 @@ export const ShowListActivityButton = () => {
                                 <Modal.Heading>List Activity</Modal.Heading>
                             </Modal.Header>
                             <Modal.Body className="space-y-4 pt-5">
-                                <ListActivity/>
+                                <ListActivity list={list}/>
                             </Modal.Body>
                             <Modal.Footer>
                                 <Button
