@@ -6,16 +6,16 @@ export type Suggestion = { name: string; count: number }
 
 type Usage = Suggestion & { lastAddedAt: number }
 
-const normalize = (name: string) => name.trim().toLowerCase()
+export const normalizeName = (name: string) => name.trim().toLowerCase()
 
 /** Index in `name` of the first word that starts with `query`, or -1. */
 export const findWordStart = (name: string, query: string): number =>
-    ` ${name.toLowerCase()}`.indexOf(` ${normalize(query)}`)
+    ` ${name.toLowerCase()}`.indexOf(` ${normalizeName(query)}`)
 
 const collectUsages = (items: ListItem[]): Map<string, Usage> => {
     const usages = new Map<string, Usage>()
     for (const item of items) {
-        const key = normalize(item.name)
+        const key = normalizeName(item.name)
         const addedAt = new Date(item.createdAt).getTime()
         const usage = usages.get(key) ?? { name: "", count: 0, lastAddedAt: -Infinity }
         const isLatest = addedAt > usage.lastAddedAt
@@ -29,12 +29,12 @@ const collectUsages = (items: ListItem[]): Map<string, Usage> => {
 }
 
 export const getSuggestions = (lists: ShoppingList[], listId: number, query: string): Suggestion[] => {
-    if (!normalize(query)) return []
+    if (!normalizeName(query)) return []
 
     const openNames = new Set(
         lists.find((list) => list.id === listId)?.items
             .filter((item) => !item.bought)
-            .map((item) => normalize(item.name))
+            .map((item) => normalizeName(item.name))
     )
 
     return [...collectUsages(lists.flatMap((list) => list.items))]
