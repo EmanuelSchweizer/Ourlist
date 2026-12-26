@@ -44,7 +44,7 @@ const setup = () => {
     const user = userEvent.setup()
     useShoppingListsStore.setState({ shoppingLists: [list] })
     render(<NewItem list={list} />)
-    return { user, input: screen.getByPlaceholderText("Enter new item...") }
+    return { user, input: screen.getByPlaceholderText("Add an item") }
 }
 
 const expectAdded = async (name: string) => {
