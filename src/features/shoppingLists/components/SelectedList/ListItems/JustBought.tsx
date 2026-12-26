@@ -1,4 +1,4 @@
-import { MdSchedule } from "react-icons/md"
+import { FiClock } from "react-icons/fi"
 import { ListItem } from "@/types"
 import { BOUGHT_VISIBLE_MINUTES, minutesLeft } from "../../../visibility"
 import { ListItemRow } from "./ListItemRow"
@@ -9,18 +9,19 @@ interface Props {
 }
 
 export const JustBought = ({ items, now }: Props) => (
-    <section>
-        <div className="flex items-baseline justify-between gap-3 px-4 pt-4">
+    <section className="shrink-0">
+        <div className="flex items-baseline justify-between gap-3 px-1 pt-2.5">
             <h3 className="text-base font-bold text-ink">Just bought</h3>
-            <span className="text-xs text-muted">hidden {BOUGHT_VISIBLE_MINUTES} min after buying</span>
+            <span className="text-[13px] text-muted">hidden {BOUGHT_VISIBLE_MINUTES} min after buying</span>
         </div>
         {items.map((item) => (
             <ListItemRow
                 key={item.id}
                 item={item}
+                isBought
                 trailing={item.boughtAt && (
-                    <span className="flex shrink-0 items-center gap-1 text-xs text-muted">
-                        <MdSchedule size={14} aria-hidden />
+                    <span className="flex shrink-0 items-center gap-[5px] text-[13px] text-muted">
+                        <FiClock size={14} aria-hidden />
                         {minutesLeft(item, now)} min
                     </span>
                 )}
