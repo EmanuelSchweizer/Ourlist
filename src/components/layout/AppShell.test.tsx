@@ -72,6 +72,14 @@ describe("AppShell", () => {
         expect(signInLink).toHaveAttribute('href', '/signIn')
     })
 
+    it("has no Sign in link on the sign in page itself", () => {
+        mockUseSession.mockReturnValue({ data: null, status: "unauthenticated" });
+        (usePathname as jest.Mock).mockReturnValue("/signIn");
+        render(<AppShell>content</AppShell>)
+
+        expect(screen.queryByRole("link", { name: "Sign in" })).not.toBeInTheDocument()
+    })
+
     it("displays admin panel link when userRole is admin", async () => {
         const user = userEvent.setup()
         mockUseSession.mockReturnValue({
