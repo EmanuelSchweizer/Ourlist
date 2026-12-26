@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { AvatarStack } from "@/components/ui/AvatarStack"
 import { ShoppingList } from "@/types"
-import { formatUpdatedAgo, getParticipants, summarizeList } from "../../listSummary"
+import { formatUpdatedAgo, getParticipants, summarizeList } from "../../../lib/listSummary"
 import { ProgressBar } from "./ProgressBar"
 
 interface Props {
