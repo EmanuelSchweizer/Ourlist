@@ -1,11 +1,4 @@
-// Shared color-per-name assignment, used to keep Avatar initials and the
-// PurchaseChart legend visually consistent for the same person.
-export const AVATAR_COLOR_NAMES = [
-    "red", "orange", "amber", "lime", "emerald", "teal",
-    "cyan", "blue", "violet", "fuchsia", "pink", "rose",
-] as const
-
-export type AvatarColorName = typeof AVATAR_COLOR_NAMES[number]
+const PERSON_COLOR_CLASSES = ["bg-person-1", "bg-person-2", "bg-person-3"] as const
 
 const hashString = (value: string) => {
     let hash = 0
@@ -16,5 +9,6 @@ const hashString = (value: string) => {
     return Math.abs(hash)
 }
 
-export const getAvatarColorName = (name: string): AvatarColorName =>
-    AVATAR_COLOR_NAMES[hashString(name) % AVATAR_COLOR_NAMES.length]
+// By name, so a person has the same color everywhere.
+export const getPersonColorClass = (name: string): string =>
+    PERSON_COLOR_CLASSES[hashString(name) % PERSON_COLOR_CLASSES.length]
