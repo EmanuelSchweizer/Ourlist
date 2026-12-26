@@ -13,7 +13,7 @@ export const ActivityFeed = ({ selectedList }: Props) => {
     const session = useSession()
     const userId = Number(session.data?.user.id)
 
-    const groups = groupActivity(selectedList)
+    const groups = groupActivity(selectedList.items)
 
     return (
         <div className="min-w-0 sm:shrink-0 rounded-2xl bg-white sm:p-4 sm:h-full sm:flex sm:flex-col sm:min-h-0">
