@@ -63,7 +63,7 @@ nie direkt den API-Client. Dadurch ist austauschbar, was dahinter liegt.
 
 - `serverFetch` — ohne Token. Für Login, Signup, Refresh.
 - `authFetch` — holt den Token aus der Session. Für alles hinter dem Login.
-- Timeout: 10s (`AbortSignal.timeout`) wegen Railway-Cold-Starts.
+- Timeout: 10s (`AbortSignal.timeout`) falls das Backend langsam oder nicht erreichbar ist.
 - Netzwerkfehler → `ApiError` mit **Status 0** (Konvention für "nie angekommen").
 - Fehler-Body wird als `text()` gelesen, nicht `json()` — 500er von ASP.NET liefern
   manchmal HTML, `.json()` würde den echten Fehler verschlucken.

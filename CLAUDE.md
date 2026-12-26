@@ -95,7 +95,7 @@ Three data-fetching paths, pick based on where the code runs:
 - `serverFetch` — no auth, used for login/signup/refresh.
 - `authFetch` — reads the access token off the NextAuth JWT (via `getToken`)
   and delegates to `serverFetch`.
-- 10s timeout via `AbortSignal.timeout` (Railway cold starts).
+- 10s timeout via `AbortSignal.timeout` (slow or unreachable backend).
 - A request that never reaches the backend throws `ApiError` with **status 0**
   — that's the convention for "no response received", not an HTTP status.
 - Error bodies are read with `.text()`, not `.json()`, since ASP.NET error
@@ -196,9 +196,10 @@ canvas) live in `__mocks__/`.
 
 ## Deployment
 
-`.github/workflows/ci.yml` runs lint and tests on pull requests to `main`. A
-push to `main` runs them again and, if they pass, deploys to Railway. CI does
-not run `npm run build`, so build locally.
+`.github/workflows/ci.yml` runs lint and tests on pull requests to `main` and
+on pushes to `main`. It does not deploy: AWS Amplify is notified of pushes by a
+GitHub webhook and deploys `main` without waiting for CI, so merge only green
+pull requests. CI does not run `npm run build`, so build locally.
 
 ## Known gaps
 
