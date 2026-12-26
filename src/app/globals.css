@@ -11,6 +11,15 @@
   --border: #E6E2F0;
   --accent: #5B21B6;
   --accent-foreground: #FFFFFF;
+  --danger: #B4230F;
+  --danger-foreground: #FFFFFF;
+  --success: #0F766E;
+  --default: #EDE7FD;
+  --default-foreground: var(--foreground);
+  --surface-secondary: #F4F2FA;
+  --surface-tertiary: #E6E2F0;
+  --separator: #E6E2F0;
+  --field-placeholder: var(--muted);
 }
 
 /* static: keep all tokens as CSS variables, also those only read from code (charts, avatars). */
@@ -21,6 +30,8 @@
   --color-primary-light: #A98CEB;
   --color-ink: #17132B;
   --color-highlight: #C6F24E;
+  /* Outlines of controls, darker than the card border so they stay visible. */
+  --color-control-border: #8F89AA;
 
   /* Surfaces and texts on the violet and ink cards. */
   --color-primary-tint: #7440C9;
@@ -50,6 +61,18 @@
 @layer base {
   h1, h2, h3 {
     font-family: var(--font-bricolage);
+  }
+}
+
+@layer components {
+  .modal__dialog {
+    border-radius: 28px;
+  }
+
+  .modal__heading {
+    font-family: var(--font-bricolage);
+    font-size: 1.25rem;
+    font-weight: 700;
   }
 }
 
