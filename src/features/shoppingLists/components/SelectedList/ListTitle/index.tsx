@@ -5,6 +5,7 @@ import { FiChevronLeft } from "react-icons/fi"
 import { IoStatsChartOutline } from "react-icons/io5"
 import { AvatarStack } from "@/components/ui/AvatarStack"
 import { Input } from "@/components/ui/Input"
+import { MenuSlot } from "@/components/ui/MenuSlot"
 import { ShoppingList } from "@/types"
 import { useUpdateShoppingList } from "../../../hooks/ShoppingList/updateShoppingList"
 import { getParticipants } from "../../../listSummary"
@@ -58,13 +59,16 @@ export const ListTitle = ({ selectedList }: Props) => {
     // On small screens this replaces the app's top bar: navigation first, then the title.
     return (
         <header className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 px-4 pt-[18px] lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:px-0 lg:pt-0">
-            <Link
-                href="/"
-                className="col-start-1 row-start-1 flex h-11 items-center gap-1 justify-self-start rounded-full border border-border bg-white ps-2.5 pe-4 text-[15px] font-semibold text-ink lg:hidden"
-            >
-                <FiChevronLeft className="size-5" aria-hidden />
-                All lists
-            </Link>
+            <div className="col-start-1 row-start-1 flex items-center gap-2 justify-self-start lg:hidden">
+                <MenuSlot />
+                <Link
+                    href="/"
+                    className="flex h-11 items-center gap-1 rounded-full border border-border bg-white ps-2.5 pe-4 text-[15px] font-semibold text-ink"
+                >
+                    <FiChevronLeft className="size-5" aria-hidden />
+                    All lists
+                </Link>
+            </div>
             <div className="col-start-2 row-start-1 flex items-center gap-2 lg:col-start-3 lg:gap-2.5">
                 {!isConnected && <div className="lg:hidden"><ConnectionStatus /></div>}
                 <Link
