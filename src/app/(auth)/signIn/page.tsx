@@ -1,4 +1,4 @@
-import { SignInForm } from "@/features/auth/components/SignInForm";
+import { SignInForm } from "@/features/auth/components/forms/SignInForm";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { AuthCard } from "@/features/auth/components/AuthCard";
 import { AUTH_LINK_CLASSES } from "@/features/auth/components/authStyles";
