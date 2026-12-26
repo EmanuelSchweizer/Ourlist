@@ -53,7 +53,7 @@ export const ListItemRow = ({ item }: Props) => {
                     aria-label={`Mark ${item.name} as bought`}
                     isSelected={displayedBought}
                     onChange={toggleBought}
-                    className="[--accent:var(--color-violet-700)] [--accent-hover:var(--color-violet-500)]"
+                    className="[--accent-hover:var(--color-primary-hover)]"
                 >
                     <Checkbox.Content>
                         <Checkbox.Control>
