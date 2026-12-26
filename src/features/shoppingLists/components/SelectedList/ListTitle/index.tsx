@@ -4,21 +4,28 @@ import { useSession } from "next-auth/react"
 import { FiChevronLeft } from "react-icons/fi"
 import { IoStatsChartOutline } from "react-icons/io5"
 import { AvatarStack } from "@/components/ui/AvatarStack"
-import { Input } from "@/components/ui/Input"
 import { MenuSlot } from "@/components/ui/MenuSlot"
 import { ShoppingList } from "@/types"
 import { useUpdateShoppingList } from "../../../hooks/ShoppingList/updateShoppingList"
 import { getParticipants } from "../../../lib/listSummary"
+import { getNameLength, NameLength } from "../../../lib/nameLength"
 import { useShoppingListsStore } from "../../../store"
 import { ConnectionStatus } from "../../ConnectionStatus"
 import { HEADER_BUTTON_CLASSES } from "./headerButton"
+import { NameInput } from "./NameInput"
 import { OptionsButton } from "./OptionsButton"
 
 interface Props {
     selectedList: ShoppingList
 }
 
-const TITLE_CLASSES = "font-display text-4xl font-extrabold leading-tight text-ink lg:text-[34px]"
+const TITLE_CLASSES = "font-display font-extrabold leading-tight text-ink lg:text-[34px]"
+
+const TITLE_SIZES: Record<NameLength, string> = {
+    short: "text-4xl",
+    medium: "text-[28px]",
+    long: "text-[22px]",
+}
 
 const describeList = (list: ShoppingList, userId: number) => {
     const toBuy = `${list.items.filter((item) => !item.bought).length} to buy`
@@ -81,16 +88,9 @@ export const ListTitle = ({ selectedList }: Props) => {
                 <OptionsButton list={selectedList} />
             </div>
             <div className="col-start-1 row-start-2 flex min-w-0 flex-col gap-0.5 self-end ps-1 pt-4 pb-3.5 lg:row-start-1 lg:p-0">
-                <h1 className={`${TITLE_CLASSES} min-w-0 truncate`}>
+                <h1 className={`${TITLE_CLASSES} ${TITLE_SIZES[getNameLength(name)]} min-w-0 wrap-anywhere`}>
                     {isUserListOwner
-                        ? <Input
-                            aria-label="list name"
-                            disabled={isUpdating}
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            onBlur={handleNameBlur}
-                            className={`${TITLE_CLASSES} truncate rounded-lg border-0 bg-transparent p-0 shadow-none sm:text-4xl`}
-                        />
+                        ? <NameInput value={name} disabled={isUpdating} onChange={setName} onBlur={handleNameBlur} />
                         : name}
                 </h1>
                 <span className="truncate text-sm text-muted lg:text-[15px]">{describeList(selectedList, userId)}</span>
