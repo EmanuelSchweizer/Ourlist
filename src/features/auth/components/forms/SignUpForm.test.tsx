@@ -167,4 +167,21 @@ describe('SignUpForm', () => {
         expect(mockPush).not.toHaveBeenCalled();
         expect(mockRefresh).not.toHaveBeenCalled();
     });
+
+    it('returns to the invite link after signing up', async () => {
+        window.history.pushState({}, '', '/signUp?callbackUrl=%2Fjoin%2Fabc');
+        mockSignUp.mockResolvedValueOnce({ success: true });
+        mockSignIn.mockResolvedValueOnce({ error: undefined, ok: true });
+        const user = userEvent.setup();
+        render(<SignUpForm />);
+
+        await user.type(screen.getByPlaceholderText(/Name/i), 'Test User');
+        await user.type(screen.getByPlaceholderText(/Email/i), 'test@example.com');
+        await user.type(screen.getByPlaceholderText('Password'), 'ValidPass123!');
+        await user.type(screen.getByPlaceholderText(/Confirm password/i), 'ValidPass123!');
+        await user.click(screen.getByRole('button', { name: /Sign Up/i }));
+
+        await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/join/abc'));
+        window.history.pushState({}, '', '/');
+    });
 });

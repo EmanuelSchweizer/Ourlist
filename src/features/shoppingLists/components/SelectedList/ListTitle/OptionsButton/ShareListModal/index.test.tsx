@@ -2,26 +2,28 @@ import '@testing-library/jest-dom';
 import { screen, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ShareListModal } from '.';
-import { getSharedUserList, shareList, unShareList } from '@/features/shoppingLists/actions';
+import { createInviteLink, getSharedUserList, unShareList } from '@/features/shoppingLists/actions';
 import { ActionResult } from '@/lib/server/action';
 import { SharedUser, SharedUserList } from '@/features/shoppingLists/types';
-import { showErrorToast } from '@/components/ui/toast';
+import { showErrorToast, showSuccessToast } from '@/components/ui/toast';
 
 jest.mock("@/features/shoppingLists/actions", () => ({
     getSharedUserList: jest.fn(),
-    shareList: jest.fn(),
+    createInviteLink: jest.fn(),
     unShareList: jest.fn(),
 }));
 
 jest.mock("@/components/ui/toast", () => ({
     showErrorToast: jest.fn(),
     showWarningToast: jest.fn(),
+    showSuccessToast: jest.fn(),
 }));
 
 const mockGetSharedUserList = getSharedUserList as jest.Mock;
-const mockShareList = shareList as jest.Mock;
+const mockCreateInviteLink = createInviteLink as jest.Mock;
 const mockUnShareList = unShareList as jest.Mock;
 const mockShowErrorToast = showErrorToast as jest.Mock;
+const mockShowSuccessToast = showSuccessToast as jest.Mock;
 
 const exampleSharedUsers: SharedUser[] = [
     { id: 1, name: "Alice", email: "alice@example.com" },
@@ -62,46 +64,67 @@ describe("ShareListModal", () => {
         expect(await screen.findByText("No participants yet.")).toBeInTheDocument()
     })
 
-    it("shares the list with a new participant and refreshes the list", async () => {
-        const user = userEvent.setup()
-        mockGetSharedUserList
-            .mockResolvedValueOnce({ success: true, data: { listId: 1, sharedUsers: [] } } as ActionResult<SharedUserList>)
-            .mockResolvedValueOnce({ success: true, data: { listId: 1, sharedUsers: exampleSharedUsers } } as ActionResult<SharedUserList>)
-        mockShareList.mockResolvedValue({ success: true, data: undefined } as ActionResult<void>)
-
+    const renderWithoutParticipants = async () => {
+        mockGetSharedUserList.mockResolvedValue({ success: true, data: { listId: 1, sharedUsers: [] } })
         render(<ShareListModal listId={1} listName="Groceries" isOpen setIsOpen={setIsOpen} />)
         await screen.findByText("No participants yet.")
+    }
 
-        const emailInput = screen.getByPlaceholderText("example@example.com")
-        const shareButton = screen.getByRole("button", { name: /share list button/ })
-        expect(shareButton).toBeDisabled()
+    const linkFor = (token: string) => `${window.location.origin}/join/${token}`
 
-        await user.type(emailInput, "alice@example.com")
-        expect(shareButton).toBeEnabled()
-        await user.click(shareButton)
+    it("creates an invite link and copies it", async () => {
+        const user = userEvent.setup()
+        mockCreateInviteLink.mockResolvedValue({ success: true, data: { token: "abc" } })
+        await renderWithoutParticipants()
 
-        await waitFor(() => expect(mockShareList).toHaveBeenCalledWith({ listId: 1, email: "alice@example.com" }))
-        await waitFor(() => expect(mockGetSharedUserList).toHaveBeenCalledTimes(2))
-        expect(emailInput).toHaveValue("")
-        expect(await screen.findByText("Alice")).toBeInTheDocument()
+        await user.click(screen.getByRole("button", { name: /Create invite link/i }))
+        expect(mockCreateInviteLink).toHaveBeenCalledWith(1)
+        expect(await screen.findByLabelText("invite link")).toHaveValue(linkFor("abc"))
+        await user.click(screen.getByRole("button", { name: /Copy link/i }))
+
+        expect(await navigator.clipboard.readText()).toBe(linkFor("abc"))
+        expect(mockShowSuccessToast).toHaveBeenCalledWith("Link copied.")
     })
 
-    it("shows an error toast and does not refresh the list when sharing fails", async () => {
+    it("sends the invite link with the share menu of the device", async () => {
         const user = userEvent.setup()
-        mockGetSharedUserList.mockResolvedValue({
-            success: true,
-            data: { listId: 1, sharedUsers: [] },
-        } as ActionResult<SharedUserList>)
-        mockShareList.mockResolvedValue({ success: false, message: "No user with this email exists." } as ActionResult<void>)
+        const share = jest.fn().mockResolvedValue(undefined)
+        Object.defineProperty(navigator, "share", { value: share, configurable: true })
+        mockCreateInviteLink.mockResolvedValue({ success: true, data: { token: "abc" } })
+        await renderWithoutParticipants()
 
+        await user.click(screen.getByRole("button", { name: /Create invite link/i }))
+        await user.click(await screen.findByRole("button", { name: /Send link/i }))
+
+        expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: linkFor("abc") }))
+        Reflect.deleteProperty(navigator, "share")
+    })
+
+    it("shows an error toast when no invite link can be created", async () => {
+        const user = userEvent.setup()
+        mockCreateInviteLink.mockResolvedValue({ success: false, message: "post failed." })
+        await renderWithoutParticipants()
+
+        await user.click(screen.getByRole("button", { name: /Create invite link/i }))
+
+        await waitFor(() => expect(mockShowErrorToast).toHaveBeenCalledWith("post failed."))
+        expect(screen.queryByLabelText("invite link")).not.toBeInTheDocument()
+    })
+
+    it("hides the invite link after removing a participant, because it stops working", async () => {
+        const user = userEvent.setup()
+        mockGetSharedUserList.mockResolvedValue({ success: true, data: { listId: 1, sharedUsers: exampleSharedUsers } })
+        mockUnShareList.mockResolvedValue({ success: true, data: undefined })
+        mockCreateInviteLink.mockResolvedValue({ success: true, data: { token: "abc" } })
         render(<ShareListModal listId={1} listName="Groceries" isOpen setIsOpen={setIsOpen} />)
-        await screen.findByText("No participants yet.")
+        await screen.findByText("Alice")
+        await user.click(screen.getByRole("button", { name: /Create invite link/i }))
+        await screen.findByLabelText("invite link")
 
-        await user.type(screen.getByPlaceholderText("example@example.com"), "unknown@example.com")
-        await user.click(screen.getByRole("button", { name: /share list button/ }))
+        await user.click(screen.getByRole("button", { name: "remove alice@example.com button" }))
+        await user.click(screen.getByRole("button", { name: /confirm remove button/ }))
 
-        await waitFor(() => expect(mockShowErrorToast).toHaveBeenCalledWith("No user with this email exists."))
-        expect(mockGetSharedUserList).toHaveBeenCalledTimes(1)
+        await waitFor(() => expect(screen.queryByLabelText("invite link")).not.toBeInTheDocument())
     })
 
     it("removes a participant after confirming in the popover", async () => {

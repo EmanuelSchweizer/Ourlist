@@ -176,4 +176,15 @@ describe("", () => {
             expect(response.headers.get("set-cookie")).toContain(`${sessionCookie}=;`)
         })
     })
+
+    it("refreshes the token before joining a list by link", async () => {
+        mockGetToken.mockResolvedValue({ userId: "1" } as JWT)
+        mockFetch.mockResolvedValue({
+            headers: { getSetCookie: () => [] }
+        } as unknown as Response)
+
+        await middleware(new NextRequest("https://localhost/join/abc"))
+
+        expect(mockFetch).toHaveBeenCalled()
+    })
 })

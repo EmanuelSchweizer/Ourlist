@@ -84,4 +84,20 @@ describe('SignInForm', () => {
     expect(screen.queryByText(/Invalid email or password./i)).not.toBeInTheDocument();
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/'));
   })
+
+  it('returns to the invite link after signing in', async () => {
+    window.history.pushState({}, '', '/signIn?callbackUrl=%2Fjoin%2Fabc');
+    mockSignIn.mockResolvedValue({ error: undefined, ok: true });
+    const user = userEvent.setup();
+    render(<SignInForm />);
+
+    await user.type(screen.getByPlaceholderText(/Email/i), 'guest@example.com');
+    await user.type(screen.getByPlaceholderText(/Password/i), 'examplePassword123');
+    await user.click(screen.getByRole('button', { name: /Log In/i }));
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/join/abc'));
+    // Refreshing the sign in page would redirect the signed in user to the start page instead.
+    expect(mockRefresh).not.toHaveBeenCalled();
+    window.history.pushState({}, '', '/');
+  })
 });

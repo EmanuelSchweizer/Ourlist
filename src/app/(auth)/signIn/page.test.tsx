@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SignInPage } from '@/app/(auth)/signIn/page'
 import { signIn } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 jest.mock('next-auth/react');
 jest.mock('next/navigation');
@@ -38,7 +38,7 @@ describe("SignIn page", () => {
 
         await user.click(screen.getByRole('button', { name: /Sign in with Google/i }))
 
-        await waitFor(() => expect(mockSignIn).toHaveBeenCalledWith('google'))
+        await waitFor(() => expect(mockSignIn).toHaveBeenCalledWith('google', { callbackUrl: '/' }))
         expect(screen.getByPlaceholderText(/Email/i)).not.toHaveValue()
         expect(screen.getByPlaceholderText(/Password/i)).not.toHaveValue()
         expect(mockPush).not.toHaveBeenCalled()
@@ -87,6 +87,16 @@ describe("SignIn page", () => {
         expect(await screen.findByText(/The demo is not available right now/i)).toBeInTheDocument()
         expect(screen.getByRole('button', { name: /Try the demo/i })).toBeEnabled()
         expect(mockPush).not.toHaveBeenCalled()
+    })
+
+    it("keeps the invite link when switching to sign up", () => {
+        jest.mocked(useSearchParams).mockReturnValue(
+            new URLSearchParams("callbackUrl=/join/abc") as unknown as ReturnType<typeof useSearchParams>)
+
+        render(<SignInPage />)
+
+        expect(screen.getByRole('link', { name: /Create an account/i }))
+            .toHaveAttribute('href', '/signUp?callbackUrl=%2Fjoin%2Fabc')
     })
 
     //other testcases implemented in SignInForm.test.tsx

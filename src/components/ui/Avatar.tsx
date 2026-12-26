@@ -15,14 +15,22 @@ const SIZE_STYLES: Record<Size, string> = {
     lg: "w-11 h-11 text-base",
 } as const
 
+// Shown at once on hover. Drawn by CSS, so the name does not end up twice in the page text.
+const NAME_TAG_STYLES = "after:pointer-events-none after:absolute after:left-1/2 after:top-full after:z-50 after:mt-1.5 " +
+    "after:-translate-x-1/2 after:hidden after:whitespace-nowrap after:rounded-lg after:bg-ink after:px-2 after:py-1 " +
+    "after:text-xs after:font-semibold after:text-white after:content-[attr(data-name)] hover:after:block"
+
 export const Avatar = ({ name, size = "md", className }: Props) => {
     const initial = name.trim().charAt(0).toUpperCase()
 
     return (
         <span
-            title={name}
+            role="img"
+            aria-label={name}
+            data-name={name}
             className={twMerge(
-                "inline-flex items-center justify-center rounded-full font-bold text-white select-none",
+                "relative inline-flex items-center justify-center rounded-full font-bold text-white select-none",
+                NAME_TAG_STYLES,
                 SIZE_STYLES[size],
                 getPersonColorClass(name),
                 className

@@ -49,7 +49,7 @@ describe("SignUp page", () => {
 
         await user.click(screen.getByRole('button', { name: /Sign up with Google/i }))
 
-        await waitFor(() => expect(mockSignIn).toHaveBeenCalledWith('google'))
+        await waitFor(() => expect(mockSignIn).toHaveBeenCalledWith('google', { callbackUrl: '/' }))
         expect(screen.getByPlaceholderText(/Email/i)).not.toHaveValue()
         expect(screen.getByPlaceholderText(/Name/i)).not.toHaveValue()
         expect(screen.getByPlaceholderText(/Password/)).not.toHaveValue()

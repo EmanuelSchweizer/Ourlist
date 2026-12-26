@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/Button"
 import { useGetSharedUserList } from "@/features/shoppingLists/hooks/SharedList/getSharedUserList"
 import { Modal } from "@heroui/react"
-import { useEffect } from "react"
-import { AddParticipantForm } from "./AddParticipantForm"
+import { useEffect, useState } from "react"
+import { InviteLinkSection } from "./InviteLinkSection"
 import { SharedUserRow } from "./SharedUserRow"
 
 interface Props {
@@ -14,6 +14,14 @@ interface Props {
 
 export const ShareListModal = ({ listId, listName, isOpen, setIsOpen }: Props) => {
     const { sharedUsers, handleSubmit: fetchSharedUsers, isLoading } = useGetSharedUserList()
+
+    // Removing someone disables the invite link, so the shown one has to go.
+    const [removals, setRemovals] = useState(0)
+
+    const handleRemoved = () => {
+        setRemovals((count) => count + 1)
+        fetchSharedUsers(listId)
+    }
 
     useEffect(() => {
         if (isOpen) fetchSharedUsers(listId)
@@ -47,17 +55,14 @@ export const ShareListModal = ({ listId, listName, isOpen, setIsOpen }: Props) =
                                                         key={user.id}
                                                         listId={listId}
                                                         user={user}
-                                                        onRemoved={() => fetchSharedUsers(listId)}
+                                                        onRemoved={handleRemoved}
                                                     />
                                                 ))
                                             )}
                                         </div>
                                     </div>
                                     <div className="border-t border-border pt-4">
-                                        <AddParticipantForm
-                                            listId={listId}
-                                            onShared={() => fetchSharedUsers(listId)}
-                                        />
+                                        <InviteLinkSection key={removals} listId={listId} listName={listName} />
                                     </div>
                                 </Modal.Body>
                                 <Modal.Footer>

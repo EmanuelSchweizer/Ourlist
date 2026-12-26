@@ -114,10 +114,10 @@ describe("ShoppingLists", () => {
         render(<ShoppingLists />)
 
         const [shared, own] = listLinks()
-        expect(within(shared).getByTitle("OtherUser")).toBeInTheDocument()
-        expect(within(shared).getByTitle("TestUser")).toBeInTheDocument()
-        expect(within(own).getByTitle("TestUser")).toBeInTheDocument()
-        expect(within(own).queryByTitle("OtherUser")).not.toBeInTheDocument()
+        expect(within(shared).getByRole("img", { name: "OtherUser" })).toBeInTheDocument()
+        expect(within(shared).getByRole("img", { name: "TestUser" })).toBeInTheDocument()
+        expect(within(own).getByRole("img", { name: "TestUser" })).toBeInTheDocument()
+        expect(within(own).queryByRole("img", { name: "OtherUser" })).not.toBeInTheDocument()
     })
 
     it("shows an empty state", () => {

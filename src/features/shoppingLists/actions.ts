@@ -3,7 +3,7 @@
 import { createAction } from "@/lib/server/action";
 import { authFetch } from "@/lib/server/api-client";
 import { ListItem, ShoppingList } from "@/types";
-import { AddListItem, AddShoppingList, DeleteListItem, SharedUserList, ShareList, UpdateListItem, UpdateShoppingList } from "./types";
+import { AddListItem, AddShoppingList, DeleteListItem, InviteLink, JoinedList, SharedUserList, UpdateListItem, UpdateShoppingList } from "./types";
 
 //ShoppingList
 
@@ -75,14 +75,17 @@ export const getSharedUserList = createAction<number, SharedUserList>(
     "fetch failed.",
 );
 
-export const shareList = createAction<ShareList, void>(
-    (input) => authFetch(`/SharedList/${input.listId}`, {
+export const createInviteLink = createAction<number, InviteLink>(
+    (listId) => authFetch(`/SharedList/${listId}/invite`, { method: "POST" }),
+    "Could not create an invite link.",
+);
+
+export const joinList = createAction<string, JoinedList>(
+    (token) => authFetch("/SharedList/join", {
         method: "POST",
-        body: JSON.stringify({
-            Email: input.email,
-        }),
+        body: JSON.stringify({ token }),
     }),
-    "post failed.",
+    "Could not join the list.",
 );
 
 export const unShareList = createAction<{listId: number, sharedUserId: number}, void>(
