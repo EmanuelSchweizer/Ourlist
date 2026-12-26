@@ -5,8 +5,6 @@ import { useShoppingListsStore } from "../../store";
 
 export function useRemoveShoppingList() {
     const removeShoppingListFromStore = useShoppingListsStore((state) => state.removeShoppingList);
-    const selectedListId = useShoppingListsStore((state) => state.selectedListId);
-    const setSelectedListId = useShoppingListsStore((state) => state.setSelectedListId);
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const handleSubmit = async (listId: number) => {
@@ -15,7 +13,6 @@ export function useRemoveShoppingList() {
             .then((response) => {
                 if (response.success) {
                     removeShoppingListFromStore(listId);
-                    if (selectedListId === listId) setSelectedListId(null);
                 } else {
                     showErrorToast(response.message);
                 }

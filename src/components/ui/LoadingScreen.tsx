@@ -3,7 +3,7 @@ import { Spinner } from "@heroui/react";
 export const LoadingSpinner = () => {
     return (<Spinner
         size="lg"
-        className="text-violet-700"
+        className="text-primary"
     />)
 }
 

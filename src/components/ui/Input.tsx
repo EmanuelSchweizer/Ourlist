@@ -8,10 +8,10 @@ interface Props {
 export const Input = ({ className, label, ...rest }: InputProps & Props) => {
 
     return (<>
-        <Label>{label}</Label>
+        {label && <Label className="ps-1 text-sm font-semibold text-ink">{label}</Label>}
         <HeroUIInput
             {...rest}
-            className={twMerge("w-full placeholder:text-slate-400 focus:ring-2 focus:ring-violet-700 focus:ring-offset-0", className as string | undefined)}
+            className={twMerge("w-full min-h-11 rounded-[18px] border border-border bg-white px-4 shadow-none placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary focus:ring-offset-0", className as string | undefined)}
         />
     </>
     )

@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/Button"
 import { MdDeleteOutline } from "react-icons/md"
 import { useRemoveListItem } from "@/features/shoppingLists/hooks/ListItems/removeListItem";
 import { ListItem } from "@/types";
-import { Popover } from "@heroui/react";
 
 interface Props {
     setIsUpdating: (isUpdating: boolean) => void;
@@ -22,13 +21,12 @@ export const DeleteItemButton = ({ setIsUpdating, isUpdating, item }: Props) => 
         <Button
             aria-label="delete item button"
             isIconOnly
-            size="sm"
-            intent="danger"
+            intent="light"
             isDisabled={isUpdating}
-            className="opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100! group-focus-within:opacity-100!"
+            className="-me-3 size-11 min-w-11 shrink-0 rounded-[14px] text-muted hover:bg-danger/10 hover:text-danger transition-opacity opacity-100 [@media(hover:hover)]:opacity-0 group-hover:opacity-100! group-focus-within:opacity-100!"
             onPress={handleDelete}
         >
-            <MdDeleteOutline size={18} />
+            <MdDeleteOutline size={18} aria-hidden />
         </Button>
     )
 }

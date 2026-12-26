@@ -2,23 +2,20 @@ import { Button } from "@/components/ui/Button"
 import { Input } from "@/components/ui/Input"
 import { Modal } from "@heroui/react"
 import { useState } from "react"
-import { FaPlus } from "react-icons/fa6"
 import { useAddShoppingList } from "../../hooks/ShoppingList/addShoppingList"
 
-export const AddNewListButton = () => {
+interface Props {
+    className: string
+    children: React.ReactNode
+}
+
+export const AddNewListButton = ({ className, children }: Props) => {
     const { handleSubmit: addShoppingList, isLoading } = useAddShoppingList()
     const [name, setName] = useState("")
 
     return (
         <Modal onOpenChange={(isOpen) => !isOpen && setName("")}>
-            <Button
-                aria-label="Add new list"
-                size="sm"
-                isIconOnly
-                intent="secondary"
-            >
-                <FaPlus size={14} />
-            </Button>
+            <Button className={className}>{children}</Button>
             <Modal.Backdrop>
                 <Modal.Container>
                     <Modal.Dialog className="sm:max-w-[360px]">

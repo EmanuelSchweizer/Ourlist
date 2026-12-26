@@ -1,53 +1,54 @@
 import { Drawer } from "@heroui/react";
-import { signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { logout } from "@/features/auth/actions/logout";
-import { IoLogOutOutline } from "react-icons/io5";
-import { Button } from "../../ui/Button";
-import { FiMenu } from "react-icons/fi";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { SideBarLinks } from "./Links";
-import { SideBarHeader } from "./Header";
+import { FiMenu, FiX } from "react-icons/fi";
+import { Button } from "../../ui/Button";
+import { Brand } from "../Brand";
+import { MainNav } from "../MainNav";
 
+// The sidebar of small screens, sliding in from the left.
 export function SideBarMenu() {
     const [isOpen, setIsOpen] = useState(false)
-    const router = useRouter();
+    const pathname = usePathname();
+    const [shownPathname, setShownPathname] = useState(pathname)
 
-    const handleLogout = async () => {
-        await logout()
-        await signOut({ redirect: false });
-        router.refresh();
-        router.push("/signIn");
+    // Also closes after a new list was created, which navigates without a click on a link.
+    if (pathname !== shownPathname) {
+        setShownPathname(pathname)
         setIsOpen(false)
-    };
+    }
 
     return (
         <Drawer >
-            <Button aria-label="open sidebar" intent="light" onPress={() => setIsOpen(true)}>
-                <FiMenu height={20} width={20} className="text-gray-900" />
+            <Button
+                aria-label="open sidebar"
+                intent="light"
+                isIconOnly
+                className="size-11 shrink-0 rounded-[14px] border border-border bg-white text-ink lg:hidden"
+                onPress={() => setIsOpen(true)}
+            >
+                <FiMenu className="size-5" aria-hidden />
             </Button>
             <Drawer.Backdrop isOpen={isOpen} onOpenChange={setIsOpen}>
-                <Drawer.Content placement="right">
+                <Drawer.Content placement="left">
                     <Drawer.Dialog>
-                        <Drawer.Header>
+                        <Drawer.Header className="flex-row items-center justify-between">
                             <Drawer.Heading>
-                                <SideBarHeader/>
+                                <Brand />
                             </Drawer.Heading>
-                        </Drawer.Header>
-                        <Drawer.Body>
-                            <SideBarLinks setIsOpen={setIsOpen}/>
-                        </Drawer.Body>
-                        <Drawer.Footer>
                             <Button
                                 slot="close"
-                                intent="secondary"
-                                className="w-full justify-center gap-2 border-none bg-transparent text-red-600 hover:bg-red-50 hover:text-red-700"
-                                onClick={() => void handleLogout()}
+                                aria-label="close sidebar"
+                                intent="light"
+                                isIconOnly
+                                className="size-11 rounded-full text-muted"
                             >
-                                <IoLogOutOutline height={20} width={20} />
-                                Log out
+                                <FiX className="size-5" aria-hidden />
                             </Button>
-                        </Drawer.Footer>
+                        </Drawer.Header>
+                        <Drawer.Body>
+                            <MainNav onNavigate={() => setIsOpen(false)} />
+                        </Drawer.Body>
                     </Drawer.Dialog>
                 </Drawer.Content>
             </Drawer.Backdrop>

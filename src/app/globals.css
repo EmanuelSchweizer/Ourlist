@@ -1,21 +1,83 @@
 @import "tailwindcss";
 @import "@heroui/styles"; 
 
+/* HeroUI's own theme variables, set to the Ourlist colors. In HeroUI "accent" is
+   the primary color and "surface" the card background, so the design's lime accent
+   and page surface have their own names below. */
 :root {
-  --background: #f9fafb;
-  --foreground: #171717;
+  --background: #F4F2FA;
+  --foreground: #17132B;
+  --muted: #5C5874;
+  --border: #E6E2F0;
+  --accent: #5B21B6;
+  --accent-foreground: #FFFFFF;
+  --danger: #B4230F;
+  --danger-foreground: #FFFFFF;
+  --success: #0F766E;
+  --default: #EDE7FD;
+  --default-foreground: var(--foreground);
+  --surface-secondary: #F4F2FA;
+  --surface-tertiary: #E6E2F0;
+  --separator: #E6E2F0;
+  --field-placeholder: var(--muted);
+}
+
+/* static: keep all tokens as CSS variables, also those only read from code (charts, avatars). */
+@theme static {
+  --color-primary: #5B21B6;
+  --color-primary-hover: #4C1D95;
+  --color-primary-soft: #EDE7FD;
+  --color-primary-light: #A98CEB;
+  --color-ink: #17132B;
+  --color-highlight: #C6F24E;
+  /* Outlines of controls, darker than the card border so they stay visible. */
+  --color-control-border: #8F89AA;
+
+  /* Surfaces and texts on the violet and ink cards. */
+  --color-primary-tint: #7440C9;
+  --color-on-primary-muted: #E4D8FF;
+  --color-on-ink-muted: #C9C4DE;
+  --color-on-ink-faint: #5A547A;
+
+  --color-tile-1: #D9CCFB;
+  --color-tile-2: #FFD9C7;
+  --color-tile-3: #C6F24E;
+
+  --color-person-1: #5B21B6;
+  --color-person-2: #0F766E;
+  --color-person-3: #B4230F;
+
+  --color-chart-1: #5B21B6;
+  --color-chart-2: #2DA89B;
+  --color-chart-3: #F2A93B;
+  --color-chart-4: #D97706;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-bricolage);
 }
 
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-bricolage);
+  }
+}
+
+@layer components {
+  .modal__dialog {
+    border-radius: 28px;
+  }
+
+  .modal__heading {
+    font-family: var(--font-bricolage);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+}
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), sans-serif;
 }

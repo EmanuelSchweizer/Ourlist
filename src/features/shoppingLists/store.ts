@@ -6,6 +6,7 @@ interface State {
     shoppingLists: ShoppingList[]
     loading: boolean
     error: string | null
+    hasLoaded: boolean
     setShoppingLists: (shoppingLists: ShoppingList[]) => void
     fetchShoppingLists: () => Promise<void>
     addShoppingList: (shoppingList: ShoppingList) => void
@@ -16,9 +17,6 @@ interface State {
     updateListItem: (listId: number, item: ListItem) => void
     removeListItem: (listId: number, itemId: number) => void
 
-    selectedListId: number | null;
-    setSelectedListId: (selectedListId: number | null) => void
-
     isConnected: boolean
     setIsConnected: (isConnected: boolean) => void
 }
@@ -26,12 +24,9 @@ interface State {
 export const useShoppingListsStore = create<State>()((set) => ({
     loading: false,
     error: null,
+    hasLoaded: false,
 
     //lists
-    selectedListId: null,
-    setSelectedListId(selectedListId) {
-        set({ selectedListId })
-    },
     shoppingLists: [],
 
     isConnected: false,
@@ -46,7 +41,7 @@ export const useShoppingListsStore = create<State>()((set) => ({
         set({ loading: true, error: null })
         const response = await getAllShoppingLists()
         if (response.success) {
-            set({ shoppingLists: response.data, loading: false })
+            set({ shoppingLists: response.data, loading: false, hasLoaded: true })
         } else {
             set({ error: response.message, loading: false })
         }
@@ -54,10 +49,11 @@ export const useShoppingListsStore = create<State>()((set) => ({
     addShoppingList(shoppingList) {
         set((state) => ({ shoppingLists: [...state.shoppingLists, shoppingList] }))
     },
+    // The API answers a rename with an empty items array, so the loaded items stay.
     updateShoppingList(shoppingList) {
         set((state) => ({
             shoppingLists: state.shoppingLists.map((list) =>
-                list.id === shoppingList.id ? shoppingList : list
+                list.id === shoppingList.id ? { ...shoppingList, items: list.items } : list
             ),
         }))
     },

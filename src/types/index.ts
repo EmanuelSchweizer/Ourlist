@@ -20,6 +20,7 @@ export type ShoppingList = {
   ownerName: string;
   ownerEmail: string;
   items: ListItem[];
+  participants?: UserSummary[]; // owner first
 }
 
 export type UserSummary = {

@@ -120,4 +120,24 @@ describe("", () => {
         expect(response.status).toBe(307)
         expect(response.headers.get("location")).toBe("https://localhost/");
     })
+
+    it.each(["/lists/5", "/statistics"])("fetches a fresh token before serving %s", async (path) => {
+        mockGetToken.mockResolvedValue({ userId: "1" } as JWT)
+        mockFetch.mockResolvedValue({
+            headers: { getSetCookie: () => [] }
+        } as unknown as Response)
+        const response = await middleware(new NextRequest(`https://localhost${path}`))
+        expect(response.status).toBe(200)
+        expect(String(mockFetch.mock.calls[0]?.[0])).toContain("/api/auth/session")
+    })
+
+    it.each(["/lists/5", "/statistics"])("redirects to signIn when %s is called without login", async (path) => {
+        mockGetToken.mockResolvedValue(null)
+        mockFetch.mockResolvedValue({
+            headers: { getSetCookie: () => [] }
+        } as unknown as Response)
+        const response = await middleware(new NextRequest(`https://localhost${path}`))
+        expect(response.status).toBe(307)
+        expect(response.headers.get("location")).toBe(`https://localhost/signIn?callbackUrl=${encodeURIComponent(path)}`)
+    })
 })

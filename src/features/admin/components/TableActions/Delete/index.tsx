@@ -22,6 +22,7 @@ export const DeleteUser = ({ user }: Props) => {
             isDisabled={isSessionUser}
             size="sm"
             isIconOnly
+            className="min-w-11"
             intent="danger"
         >
             <MdDeleteOutline size={20} height={20} />

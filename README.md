@@ -39,25 +39,30 @@ and on the right the activity feed and a chart of who bought what. The green
 
 ## Features
 
-- **Lists & items** — create, rename, and delete lists (with confirmation);
-  add, check off, and remove items
+- **Overview** — the most recently changed list as a large card, all others with
+  their progress and participants, plus a statistics teaser (and recent activity
+  on large screens)
+- **Lists & items** — every list has its own URL; create, rename, and delete
+  lists (with confirmation); add, check off, and remove items
+- **Suggestions** — while typing, items you added before are suggested, the most
+  frequent first
+- **Just bought** — bought items stay visible for 30 minutes, then they are
+  hidden but still count in the statistics
 - **Live updates** — when someone adds, renames, checks off or removes an item,
-  everyone who has the list open sees it right away. The navbar shows whether
-  the connection is up ("Live" or "Offline")
-- **Sharing** — share a list with other users by email and manage
-  participants (add/remove) from a dedicated modal
-- **Activity feed** — a per-list, per-day log of who added or bought which
-  items
-- **Purchase chart** — a donut chart breaking down bought vs. remaining
-  items per participant
-- **Auth** — sign up, sign in (credentials or Google), automatic token
-  refresh
+  everyone who has the list open sees it right away. The app shows whether the
+  connection is up ("Live" or "Offline")
+- **Sharing** — share a list with other users by email and manage participants
+  (add/remove)
+- **Activity** — a per-list, per-day log of who added or bought which items
+- **Statistics** — purchases over time, who shops, most bought items, shopping
+  days and added vs. bought, filtered by list and period
+- **Auth** — sign up, sign in (credentials or Google), automatic token refresh
 - **Admin panel** — manage users (edit, update password, delete)
 
 ## Tech stack
 
 Next.js (App Router), TypeScript, HeroUI, Tailwind, NextAuth, Zustand, SignalR
-client, Jest
+client, Chart.js, Jest
 
 Backend: [Ourlist_WebAPI](https://github.com/EmanuelSchweizer/Ourlist_WebAPI) —
 ASP.NET Core (.NET 10), PostgreSQL, EF Core.
@@ -70,7 +75,7 @@ ASP.NET Core (.NET 10), PostgreSQL, EF Core.
 
 ## How live updating works
 
-`SocketConnection` (on the main page) connects to the SignalR hub of the
+`SocketConnection` (in the layout of the signed in pages) connects to the SignalR hub of the
 backend and joins a group for every list the user has loaded. When an item is
 added, changed or removed, the backend sends an event and the handlers write it
 into the Zustand store.

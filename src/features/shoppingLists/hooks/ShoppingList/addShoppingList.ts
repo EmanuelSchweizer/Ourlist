@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { showErrorToast } from "@/components/ui/toast";
 import { addShoppingList } from "../../actions";
 import { useShoppingListsStore } from "../../store";
@@ -12,7 +13,7 @@ function parseFormFields(formData: FormData): AddShoppingList {
 
 export function useAddShoppingList() {
     const addShoppingListInStore = useShoppingListsStore((state) => state.addShoppingList);
-    const setSelectedListId = useShoppingListsStore((state) => state.setSelectedListId);
+    const router = useRouter();
     const [isLoading, setIsLoading] = useState<boolean>(false);
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>, closeModal: () => void) => {
@@ -24,8 +25,8 @@ export function useAddShoppingList() {
             .then((response) => {
                 if (response.success) {
                     addShoppingListInStore(response.data);
-                    setSelectedListId(response.data.id)
                     closeModal()
+                    router.push(`/lists/${response.data.id}`)
                 } else {
                     showErrorToast(response.message);
                 }

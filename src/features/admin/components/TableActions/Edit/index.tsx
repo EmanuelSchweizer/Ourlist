@@ -18,6 +18,7 @@ export const EditUser = ({ user }: Props) => {
                 aria-label="edit user button"
                 size="sm"
                 isIconOnly
+                className="min-w-11"
                 intent="secondary"
             >
                 <FaRegEdit size={20} height={20} />

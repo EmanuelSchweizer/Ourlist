@@ -1,18 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { NavBar } from "@/components/layout/NavBar";
-import { Footer } from "@/components/layout/Footer";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import { ViewportScrollReset } from "@/components/layout/ViewportScrollReset";
 import { Providers } from "./providers";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
 });
 
@@ -43,16 +41,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full overflow-hidden antialiased`}
+      className={`${inter.variable} ${bricolage.variable} h-full overflow-hidden antialiased`}
     >
       <body className="h-[var(--app-height,100dvh)] flex flex-col overflow-hidden">
         <Providers>
           <ViewportScrollReset />
-          <NavBar />
-          <main className="flex-1 bg-gray-100 min-h-0 overflow-hidden">
-            {children}
-          </main>
-          <Footer />
+          {children}
         </Providers>
       </body>
     </html>

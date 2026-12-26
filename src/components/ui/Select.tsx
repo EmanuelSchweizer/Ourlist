@@ -9,10 +9,10 @@ export function Select<T extends object>({ children, className, label, ...rest }
     return (
         <HeroUISelect
             {...rest}
-            className={twMerge("w-full focus:ring-2 focus:ring-violet-700 focus:ring-offset-0", className as string | undefined)}
+            className={twMerge("w-full", className as string | undefined)}
         >
-            <Label>{label}</Label>
-            <HeroUISelect.Trigger>
+            <Label className="ps-1 text-sm font-semibold text-ink">{label}</Label>
+            <HeroUISelect.Trigger className="min-h-11 items-center rounded-[18px] border border-border bg-white px-4 shadow-none">
                 <HeroUISelect.Value />
                 <HeroUISelect.Indicator />
             </HeroUISelect.Trigger>
