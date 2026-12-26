@@ -6,8 +6,8 @@ import { IoHomeOutline, IoShieldCheckmarkOutline, IoStatsChartOutline } from "re
 import { twMerge } from "tailwind-merge";
 import { useNow } from "@/features/shoppingLists/hooks/useNow";
 import { AddNewListButton } from "@/features/shoppingLists/components/ShoppingLists/AddNewListButton";
-import { ListTile } from "@/features/shoppingLists/components/ShoppingLists/ListTile";
-import { sortByLastChange, summarizeList } from "@/features/shoppingLists/listSummary";
+import { ListTile } from "@/features/shoppingLists/components/ShoppingLists/ListCards/ListTile";
+import { sortByLastChange, summarizeList } from "@/features/shoppingLists/lib/listSummary";
 import { useShoppingListsStore } from "@/features/shoppingLists/store";
 
 const PAGES = [
