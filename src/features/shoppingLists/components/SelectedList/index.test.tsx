@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { screen, render, waitFor } from '@testing-library/react';
+import { act, screen, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useSession } from 'next-auth/react';
 import { Session } from 'next-auth';
@@ -93,8 +93,7 @@ describe("SelectedList", () => {
         })
     })
 
-    it("renders the items of the selected list", async () => {
-        const user = userEvent.setup()
+    it("renders the items of the selected list", () => {
         useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList] })
         render(<ListFromStore />)
 
@@ -102,10 +101,7 @@ describe("SelectedList", () => {
         expect(screen.getByRole("checkbox", { name: /Mark Milk as bought/i })).not.toBeChecked()
         expect(screen.queryByText("No items yet")).not.toBeInTheDocument()
 
-        // Bought items start out collapsed inside the "Bought" accordion.
-        expect(screen.getByRole("button", { name: /Bought \(1\)/i })).toBeInTheDocument()
-        await user.click(screen.getByRole("button", { name: /Bought \(1\)/i }))
-
+        expect(screen.getByRole("heading", { name: "Just bought" })).toBeInTheDocument()
         expect(screen.getByDisplayValue("Bread")).toBeInTheDocument()
         expect(screen.getByRole("checkbox", { name: /Mark Bread as bought/i })).toBeChecked()
     })
@@ -209,5 +205,61 @@ describe("SelectedList", () => {
 
         await waitFor(() => expect(screen.getByRole("checkbox", { name: /Mark Milk as bought/i })).not.toBeChecked())
         expect(mockShowErrorToast).toHaveBeenCalledWith("Update failed.")
+    })
+
+    describe("just bought", () => {
+        const MINUTE = 60 * 1000
+        const boughtMinutesAgo = (minutes: number): ShoppingList => ({
+            ...exampleShoppingList,
+            items: [{ ...exampleItems[1], boughtAt: new Date(Date.now() - minutes * MINUTE) }],
+        })
+        const passMinutes = (minutes: number) => act(() => jest.advanceTimersByTime(minutes * MINUTE))
+
+        beforeEach(() => {
+            jest.useFakeTimers()
+        })
+
+        afterEach(() => {
+            jest.useRealTimers()
+        })
+
+        it("shows the minutes left and counts them down", () => {
+            useShoppingListsStore.setState({ shoppingLists: [boughtMinutesAgo(2)] })
+            render(<ListFromStore />)
+
+            expect(screen.getByText("28 min")).toBeInTheDocument()
+
+            passMinutes(1)
+
+            expect(screen.getByText("27 min")).toBeInTheDocument()
+        })
+
+        it("removes an item after 30 minutes without a reload", () => {
+            useShoppingListsStore.setState({ shoppingLists: [boughtMinutesAgo(29)] })
+            render(<ListFromStore />)
+
+            expect(screen.getByDisplayValue("Bread")).toBeInTheDocument()
+
+            passMinutes(1)
+
+            expect(screen.queryByDisplayValue("Bread")).not.toBeInTheDocument()
+            expect(screen.queryByRole("heading", { name: "Just bought" })).not.toBeInTheDocument()
+            expect(screen.getByText("No items left to buy")).toBeInTheDocument()
+        })
+
+        it("moves an item back to the top when it is unchecked", async () => {
+            const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
+            mockUpdateListItem.mockResolvedValue({
+                success: true, data: { ...exampleItems[1], bought: false, boughtAt: null, boughtByUser: null }
+            })
+            useShoppingListsStore.setState({ shoppingLists: [boughtMinutesAgo(2)] })
+            render(<ListFromStore />)
+
+            await user.click(screen.getByRole("checkbox", { name: /Mark Bread as bought/i }))
+
+            await waitFor(() => expect(screen.queryByRole("heading", { name: "Just bought" })).not.toBeInTheDocument())
+            expect(screen.getByRole("checkbox", { name: /Mark Bread as bought/i })).not.toBeChecked()
+            expect(screen.queryByText("28 min")).not.toBeInTheDocument()
+        })
     })
 })
