@@ -23,14 +23,15 @@ export const SharedUserRow = ({ listId, user, onRemoved }: Props) => {
     return (
         <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-                <p className="truncate font-semibold text-slate-900">{user.name}</p>
-                <p className="truncate text-sm text-slate-600">{user.email}</p>
+                <p className="truncate font-semibold text-ink">{user.name}</p>
+                <p className="truncate text-sm text-muted">{user.email}</p>
             </div>
             <Popover isOpen={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
                 <Popover.Trigger>
                     <Button
                         aria-label={`remove ${user.email} button`}
                         isIconOnly
+                        className="min-w-11 shrink-0"
                         size="sm"
                         intent="danger"
                         isDisabled={isLoading}
