@@ -40,7 +40,11 @@ export interface SharedUserList {
     sharedUsers: SharedUser[]
 }
 
-export interface ShareList {
+export interface InviteLink {
+    token: string
+    expiresAt: Date
+}
+
+export interface JoinedList {
     listId: number
-    email: string
 }
