@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { SignInForm } from '@/features/auth/components/SignInForm';
+import { SignInForm } from '@/features/auth/components/forms/SignInForm';
 
 jest.mock('next-auth/react');
 jest.mock("next/navigation");
