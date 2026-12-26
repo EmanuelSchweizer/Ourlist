@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { ReactNode, useState } from "react"
 import { Checkbox } from "@heroui/react"
 import { ListItem } from "@/types"
 import { Input } from "@/components/ui/Input"
@@ -7,9 +7,10 @@ import { DeleteItemButton } from "./DeleteItemButton"
 
 interface Props {
     item: ListItem
+    trailing?: ReactNode
 }
 
-export const ListItemRow = ({ item }: Props) => {
+export const ListItemRow = ({ item, trailing }: Props) => {
     const { handleSubmit: updateListItem } = useUpdateListItem()
     const [isUpdating, setIsUpdating] = useState(false)
     const [name, setName] = useState(item.name)
@@ -70,6 +71,7 @@ export const ListItemRow = ({ item }: Props) => {
                     className={`shadow-none focus:shadow-field truncate min-w-0 flex-1 ${displayedBought ? "text-gray-400 line-through" : "text-gray-900"}`}
                 />
             </div>
+            {trailing}
             <DeleteItemButton item={item} isUpdating={isUpdating} setIsUpdating={setIsUpdating}/>
         </div>
     )
