@@ -132,7 +132,7 @@ describe("SelectedList", () => {
         useShoppingListsStore.setState({ shoppingLists: [exampleShoppingList] })
         render(<ListFromStore />)
 
-        const newItemInput = screen.getByPlaceholderText("Enter new item...")
+        const newItemInput = screen.getByPlaceholderText("Add an item")
         await user.type(newItemInput, "Eggs")
         await user.click(screen.getByRole("button", { name: /add item button/i }))
 
