@@ -1,6 +1,6 @@
 import { FaPlus } from "react-icons/fa6"
 import { twMerge } from "tailwind-merge"
-import { findWordStart, Suggestion } from "../../../suggestions"
+import { findWordStart, Suggestion } from "../../../../lib/suggestions"
 
 interface Props {
     id: string
