@@ -1,7 +1,9 @@
 import '@testing-library/jest-dom';
 import { screen, render, waitFor } from '@testing-library/react';
 import { ShoppingLists } from '.';
-import { addShoppingList, getAllShoppingLists } from '../../actions';
+import { addShoppingList } from '../../actions';
+import { useShoppingListsStore } from '../../store';
+import { useRouter } from 'next/navigation';
 import { ActionResult } from '@/lib/server/action';
 import { ShoppingList } from '@/types';
 import { useSession } from 'next-auth/react';
@@ -10,6 +12,7 @@ import userEvent from '@testing-library/user-event';
 import { AddShoppingList } from '../../types';
 
 jest.mock("next-auth/react");
+jest.mock("next/navigation");
 
 jest.mock("../../actions", () => ({
     getAllShoppingLists: jest.fn(),
@@ -21,9 +24,10 @@ jest.mock("@/components/ui/toast", () => ({
     showWarningToast: jest.fn(),
 }));
 
-const mockGetAllShoppingLists = getAllShoppingLists as jest.Mock;
 const mockUseSession = useSession as jest.Mock;
 const mockAddShoppingList = addShoppingList as jest.Mock;
+const mockUseRouter = useRouter as jest.Mock;
+const mockPush = jest.fn();
 
 
 const exampleShoppingLists: ShoppingList[] = [
@@ -52,6 +56,8 @@ const exampleShoppingLists: ShoppingList[] = [
 describe("ShoppingLists", () => {
     beforeEach(() => {
         jest.resetAllMocks();
+        useShoppingListsStore.setState({ shoppingLists: [...exampleShoppingLists] });
+        mockUseRouter.mockReturnValue({ push: mockPush });
         mockUseSession.mockReturnValue({
             data: {
                 user:
@@ -69,7 +75,6 @@ describe("ShoppingLists", () => {
     })
 
     it("renders successfully all lists", async () => {
-        mockGetAllShoppingLists.mockResolvedValue({ success: true, data: exampleShoppingLists } as ActionResult<ShoppingList[]>)
         render(<ShoppingLists />)
 
         await screen.findByText(/My Lists/i);
@@ -81,7 +86,6 @@ describe("ShoppingLists", () => {
 
     it("creates successfully a new list", async () => {
         const user = userEvent.setup()
-        mockGetAllShoppingLists.mockResolvedValue({ success: true, data: exampleShoppingLists } as ActionResult<ShoppingList[]>)
         mockAddShoppingList.mockResolvedValue({
             success: true, data: {
                 id: 3,
@@ -118,5 +122,6 @@ describe("ShoppingLists", () => {
         await user.click(confirmButton)
         await waitFor(() => expect(mockAddShoppingList).toHaveBeenCalledWith({ name: "MyNewList" } as AddShoppingList))
         expect(screen.getByText("MyNewList")).toBeInTheDocument()
+        expect(mockPush).toHaveBeenCalledWith("/lists/3")
     })
 })
