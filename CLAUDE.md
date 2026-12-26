@@ -67,6 +67,9 @@ Feature-based structure under `src/features/<domain>/` (`actions.ts`, `hooks/`,
 `components/`, `types.ts`, optionally `store.ts`). `src/app/` is routing only —
 no logic beyond `layout.tsx`/`error.tsx`/`loading.tsx`. Layout components may
 import from features; features must never import from layout.
+Group related files in subfolders: pure functions in `<domain>/lib/`, related
+components in their own folder under `components/` (e.g. `charts/`, `forms/`,
+`ListCards/`, `Widgets/`), with tests next to the file they cover.
 
 Routes:
 - `(app)/`: `/` (overview), `/lists/[listId]`, `/statistics` and `/admin`. Its
