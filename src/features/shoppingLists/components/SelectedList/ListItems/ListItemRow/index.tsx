@@ -61,7 +61,7 @@ export const ListItemRow = ({ item, isBought = false, trailing }: Props) => {
             >
                 {/* The padding enlarges the touch target around the box. */}
                 <Checkbox.Content className="-m-2 p-2">
-                    <Checkbox.Control className="size-7 rounded-[10px] border-2 border-[#8F89AA] shadow-none before:rounded-[8px] in-data-[selected=true]:border-primary">
+                    <Checkbox.Control className="size-7 rounded-[10px] border-2 border-control-border shadow-none before:rounded-[8px] in-data-[selected=true]:border-primary">
                         <Checkbox.Indicator className="size-[18px] [&_svg]:size-[18px] [&_svg]:stroke-3"/>
                     </Checkbox.Control>
                 </Checkbox.Content>
