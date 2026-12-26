@@ -63,13 +63,16 @@ describe("app layout", () => {
         expect(mockGetAllShoppingLists).toHaveBeenCalledTimes(1)
     })
 
-    it("has Home, Statistics, Admin Panel and Log out in the menu of an admin", async () => {
+    it("has Home, Statistics and Admin Panel in the menu of an admin, Log out in the profile", async () => {
         signInAs(true)
         await openMenu()
 
         expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/")
         expect(screen.getByRole("link", { name: "Statistics" })).toHaveAttribute("href", "/statistics")
         expect(screen.getByRole("link", { name: "Admin Panel" })).toHaveAttribute("href", "/admin")
+        const user = userEvent.setup()
+        await user.click(screen.getByRole("button", { name: "close sidebar" }))
+        await user.click(await screen.findByRole("button", { name: "open profile" }))
         expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument()
     })
 
