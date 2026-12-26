@@ -1,5 +1,5 @@
-import { Bucket, Granularity } from "../computeStatistics"
-import { describeValues, formatBucketLabels } from "../formatStatistics"
+import { Bucket, Granularity } from "../../lib/computeStatistics"
+import { describeValues, formatBucketLabels } from "../../lib/formatStatistics"
 import { ChartCard } from "./ChartCard"
 import { ColumnChart } from "./ColumnChart"
 
