@@ -1,4 +1,4 @@
-import { describeValues, SHORT_WEEKDAY_NAMES } from "../formatStatistics"
+import { describeValues, SHORT_WEEKDAY_NAMES } from "../../lib/formatStatistics"
 import { ChartCard } from "./ChartCard"
 import { ColumnChart } from "./ColumnChart"
 
