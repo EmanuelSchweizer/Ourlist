@@ -1,5 +1,4 @@
 import { ShoppingList } from "@/types"
-import { AvatarColorName, getAvatarColorName } from "@/lib/avatarColors"
 
 export interface PurchaseSegment {
     key: string
@@ -8,25 +7,10 @@ export interface PurchaseSegment {
     color: string
 }
 
-// Same hue per person as their Avatar (see lib/avatarColors) — solid swatch
-// instead of the avatar's pastel bg, since this fills an SVG stroke.
-const AVATAR_COLOR_HEX: Record<AvatarColorName, string> = {
-    red: "#ef4444",
-    orange: "#f97316",
-    amber: "#f59e0b",
-    lime: "#84cc16",
-    emerald: "#10b981",
-    teal: "#14b8a6",
-    cyan: "#06b6d4",
-    blue: "#3b82f6",
-    violet: "#8b5cf6",
-    fuchsia: "#d946ef",
-    pink: "#ec4899",
-    rose: "#f43f5e",
-}
+const BUYER_COLORS = [1, 2, 3, 4].map(n => `var(--color-chart-${n})`)
 
 // Buyers beyond this count fold into "Others" so the legend stays readable.
-const MAX_INDIVIDUAL_BUYERS = 4
+const MAX_INDIVIDUAL_BUYERS = BUYER_COLORS.length
 const OTHERS_COLOR = "#008300"
 const UNBOUGHT_COLOR = "#6b7280"
 
@@ -51,11 +35,11 @@ export const computePurchaseBreakdown = (selectedList: ShoppingList): PurchaseSe
         .sort(([a], [b]) => a - b)
         .map(([id, value]) => ({ id, ...value }))
 
-    const segments: PurchaseSegment[] = buyers.slice(0, MAX_INDIVIDUAL_BUYERS).map(buyer => ({
+    const segments: PurchaseSegment[] = buyers.slice(0, MAX_INDIVIDUAL_BUYERS).map((buyer, index) => ({
         key: `buyer-${buyer.id}`,
         label: buyer.name,
         count: buyer.count,
-        color: AVATAR_COLOR_HEX[getAvatarColorName(buyer.name)],
+        color: BUYER_COLORS[index],
     }))
 
     const overflowBuyers = buyers.slice(MAX_INDIVIDUAL_BUYERS)
