@@ -231,4 +231,16 @@ describe("AppShell", () => {
 
         expect(within(screen.getByRole("main")).getByRole("button", { name: "open sidebar" })).toBeInTheDocument()
     })
+
+    it("puts the danger area below log out in the profile", async () => {
+        const user = userEvent.setup()
+        signIn();
+        render(<AppShell>content</AppShell>)
+
+        await user.click(screen.getByRole("button", { name: "open profile" }))
+
+        const logOut = screen.getByRole("button", { name: /Log out/ })
+        const dangerArea = screen.getByRole("region", { name: "Danger area" })
+        expect(logOut.compareDocumentPosition(dangerArea)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    })
 })

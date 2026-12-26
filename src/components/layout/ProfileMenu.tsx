@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FiMoreHorizontal } from "react-icons/fi";
 import { IoLogOutOutline } from "react-icons/io5";
 import { logout } from "@/features/auth/actions/logout";
+import { DangerArea } from "@/features/auth/components/account/DangerArea";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { ProfileHeader } from "./ProfileHeader";
@@ -43,16 +44,19 @@ export function ProfileMenu() {
                                 <ProfileHeader/>
                             </Drawer.Heading>
                         </Drawer.Header>
-                        <Drawer.Footer>
+                        <Drawer.Body>
                             <Button
                                 slot="close"
                                 intent="secondary"
-                                className="w-full justify-center gap-2 border-none bg-transparent text-danger hover:bg-danger/10 hover:text-danger"
+                                className="w-full justify-center gap-2 text-danger hover:bg-danger/10 hover:text-danger"
                                 onClick={() => void handleLogout()}
                             >
                                 <IoLogOutOutline height={20} width={20} />
                                 Log out
                             </Button>
+                        </Drawer.Body>
+                        <Drawer.Footer className="flex-col items-stretch">
+                            <DangerArea />
                         </Drawer.Footer>
                     </Drawer.Dialog>
                 </Drawer.Content>
