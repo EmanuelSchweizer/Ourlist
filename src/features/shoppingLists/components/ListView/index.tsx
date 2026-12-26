@@ -10,7 +10,6 @@ import { LoadingScreen } from "@/components/ui/LoadingScreen"
 import { useShoppingListsStore } from "../../store"
 import { ListActivity } from "../ListActivity"
 import { SelectedList } from "../SelectedList"
-import { ShoppingLists } from "../ShoppingLists"
 
 interface Props {
     listId: number
@@ -34,14 +33,11 @@ export const ListView = ({ listId }: Props) => {
     if (!list) return <LoadingScreen />
 
     return (
-        <DefaultPageLayout className="w-full sm:grid sm:grid-cols-3 gap-4">
-            <div className="hidden sm:block h-full min-h-0">
-                <ShoppingLists activeListId={list.id} />
-            </div>
+        <DefaultPageLayout className="w-full sm:grid sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-4">
             <div className="h-full min-h-0 flex flex-col">
                 <Link
                     href="/"
-                    className="sm:hidden my-1 flex h-11 shrink-0 items-center gap-1 self-start rounded-full border border-border bg-white ps-3 pe-4 font-semibold text-ink"
+                    className="lg:hidden my-1 flex h-11 shrink-0 items-center gap-1 self-start rounded-full border border-border bg-white ps-3 pe-4 font-semibold text-ink"
                 >
                     <MdArrowBack size={20} aria-hidden />
                     All lists
