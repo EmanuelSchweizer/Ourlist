@@ -5,7 +5,7 @@ import { useShoppingListsStore } from '@/features/shoppingLists/store';
 import { useSession } from 'next-auth/react';
 import { Session } from 'next-auth';
 import userEvent from '@testing-library/user-event';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 jest.mock("next-auth/react");
 jest.mock("next/navigation");
@@ -29,7 +29,7 @@ describe("AppShell", () => {
     beforeEach(() => {
         jest.resetAllMocks();
         mockUseRouter.mockReturnValue({ push: jest.fn(), refresh: jest.fn() });
-        useShoppingListsStore.setState({ isConnected: false });
+        useShoppingListsStore.setState({ isConnected: false, shoppingLists: [] });
     })
 
     it("renders the header with sidebar when user is authenticated", async () => {
@@ -105,5 +105,33 @@ describe("AppShell", () => {
         render(<AppShell>content</AppShell>)
 
         expect(screen.getByText("Live")).toBeInTheDocument()
+    })
+
+    it("has a sidebar with the lists, their open items and a button for a new list", () => {
+        mockUseSession.mockReturnValue({
+            data: { user: { id: "1", name: "Dana" }, expires: "999_999_999" } as Session,
+            status: "authenticated",
+        });
+        (usePathname as jest.Mock).mockReturnValue("/lists/7");
+        useShoppingListsStore.setState({
+            shoppingLists: [{
+                id: 7, name: "Food", createdAt: new Date(), updatedAt: new Date(),
+                ownerId: 1, ownerName: "Dana", ownerEmail: "dana@example.com",
+                items: [{
+                    id: 1, name: "Eggs", bought: false, createdAt: new Date(), updatedAt: new Date(), listId: 7,
+                    createdByUser: { id: 1, name: "Dana" }, boughtByUser: null, boughtAt: null,
+                }],
+            }],
+        });
+        render(<AppShell>content</AppShell>)
+
+        const listLink = screen.getByRole("link", { name: /Food/ })
+        expect(listLink).toHaveAttribute("href", "/lists/7")
+        expect(listLink).toHaveAttribute("aria-current", "page")
+        expect(listLink).toHaveTextContent("1")
+        expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/")
+        expect(screen.getByRole("link", { name: "Statistics" })).toHaveAttribute("href", "/statistics")
+        expect(screen.getByRole("button", { name: "New list" })).toBeInTheDocument()
+        expect(screen.getByText("Dana")).toBeInTheDocument()
     })
 })
