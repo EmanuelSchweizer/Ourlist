@@ -75,7 +75,8 @@ Routes:
   screens). It stays mounted between pages, so SignalR does not reconnect.
 - `(auth)/`: `/signIn` and `/signUp`, in the same `AppShell`.
 - There is no footer. `/lists/*` and `/statistics` bring their own header on
-  small screens, and `AppShell` hides its top bar there.
+  small screens, and `AppShell` hides its top bar there. Their headers show the
+  menu button through `components/ui/MenuSlot`, which `AppShell` fills.
 
 Three data-fetching paths, pick based on where the code runs:
 - Initial page data: Server Component → `authFetch`/`serverFetch` directly.
