@@ -20,6 +20,7 @@ declare module "next-auth" {
         accessToken?: string;
         refreshToken?: string;
         roleName?: string;
+        demoExpiresAt?: number;
     }
 }
 
@@ -32,5 +33,6 @@ declare module "next-auth/jwt" {
         expiresAt?: number;
         error?: string;
         roleName?: string;
+        demoExpiresAt?: number;
     }
 }
