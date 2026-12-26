@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { LuShoppingBasket } from "react-icons/lu";
 import { ConnectionStatus } from "@/features/shoppingLists/components/ConnectionStatus";
@@ -13,13 +14,15 @@ export const AppShell = ({ children }: Readonly<{ children: React.ReactNode }>) 
   const { data: session, status } = useSession();
   const isSignedIn = status === "authenticated";
   const userName = session?.user?.name?.trim() || "?";
+  // The list page brings its own header on small screens.
+  const isListPage = usePathname()?.startsWith("/lists/");
 
   return (
     <div className={`flex min-h-0 flex-1 flex-col ${isSignedIn ? "lg:flex-row" : ""}`}>
       <header
         className={`z-20 flex shrink-0 items-center justify-between gap-3 px-5 pt-5 pb-2 ${
           isSignedIn ? "lg:w-62 lg:flex-col lg:items-stretch lg:justify-start lg:gap-1.5 lg:border-r lg:border-border lg:bg-white lg:px-4 lg:py-[22px]" : ""
-        }`}
+        } ${isSignedIn && isListPage ? "max-lg:hidden" : ""}`}
       >
         <Link href="/" className="flex min-h-11 items-center gap-2.5 font-display text-[22px] font-extrabold text-ink lg:px-1.5 lg:pb-3">
           <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-white">
