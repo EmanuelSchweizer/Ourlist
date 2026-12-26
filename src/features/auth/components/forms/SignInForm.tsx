@@ -3,7 +3,7 @@
 import { useSignInForm } from "@/features/auth/hooks/useSignInForm";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { AUTH_ERROR_CLASSES, AUTH_INPUT_CLASSES, AUTH_SUBMIT_CLASSES } from "./authStyles";
+import { AUTH_ERROR_CLASSES, AUTH_INPUT_CLASSES, AUTH_SUBMIT_CLASSES } from "../authStyles";
 
 export function SignInForm(){
     const { error, isSubmitting, handleSubmit } = useSignInForm();
