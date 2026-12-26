@@ -1,6 +1,6 @@
 import { Line } from "react-chartjs-2"
-import { Bucket, Granularity } from "../computeStatistics"
-import { describeValues, formatBucketLabels } from "../formatStatistics"
+import { Bucket, Granularity } from "../../lib/computeStatistics"
+import { describeValues, formatBucketLabels } from "../../lib/formatStatistics"
 import { themeColor } from "./chartSetup"
 import { ChartCard } from "./ChartCard"
 
