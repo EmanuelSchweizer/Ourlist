@@ -16,6 +16,9 @@ describe("getReturnPath", () => {
         ["for another website", "/signIn?callbackUrl=https%3A%2F%2Fevil.example"],
         ["for a protocol relative url", "/signIn?callbackUrl=%2F%2Fevil.example"],
         ["for a backslash trick", "/signIn?callbackUrl=%2F%5Cevil.example"],
+        ["for a dot segment before two slashes", "/signIn?callbackUrl=%2F.%2F%2Fevil.example"],
+        ["for a parent segment before two slashes", "/signIn?callbackUrl=%2F..%2F%2Fevil.example"],
+        ["for two slashes after the own origin", `/signIn?callbackUrl=${encodeURIComponent(`${window.location.origin}//evil.example`)}`],
     ])("returns the start page %s", (_, url) => {
         openPage(url)
 
