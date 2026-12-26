@@ -30,17 +30,17 @@ export const ShareListModal = ({ listId, listName, isOpen, setIsOpen }: Props) =
                                     <Modal.Heading>Manage Participants</Modal.Heading>
                                 </Modal.Header>
                                 <Modal.Body className="space-y-5 pt-2">
-                                    <div className="rounded-lg bg-slate-50 px-3 py-2">
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">List</p>
-                                        <p className="truncate font-semibold text-slate-900">{listName}</p>
+                                    <div className="rounded-[18px] bg-background px-4 py-3">
+                                        <p className="text-xs font-semibold uppercase tracking-wide text-muted">List</p>
+                                        <p className="truncate font-semibold text-ink">{listName}</p>
                                     </div>
                                     <div className="space-y-2">
-                                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Participants</p>
+                                        <p className="text-xs font-semibold uppercase tracking-wide text-muted">Participants</p>
                                         <div className="space-y-2">
                                             {isLoading ? (
-                                                <p className="text-sm text-slate-500">Loading participants...</p>
+                                                <p className="text-sm text-muted">Loading participants...</p>
                                             ) : sharedUsers.length === 0 ? (
-                                                <p className="text-sm text-slate-500">No participants yet.</p>
+                                                <p className="text-sm text-muted">No participants yet.</p>
                                             ) : (
                                                 sharedUsers.map((user) => (
                                                     <SharedUserRow
@@ -53,7 +53,7 @@ export const ShareListModal = ({ listId, listName, isOpen, setIsOpen }: Props) =
                                             )}
                                         </div>
                                     </div>
-                                    <div className="border-t border-slate-200 pt-4">
+                                    <div className="border-t border-border pt-4">
                                         <AddParticipantForm
                                             listId={listId}
                                             onShared={() => fetchSharedUsers(listId)}
