@@ -6,7 +6,7 @@ const PUBLIC_PATHS = ["/signIn", "/signUp"];
 // Routes whose Server Components or Server Actions call authFetch —
 // these need a guaranteed-fresh token, since authFetch reads the JWT
 // cookie directly and never runs the jwt callback's refresh logic itself.
-const SERVER_FETCH_PATHS = ["/", "/lists", "/statistics", "/admin"];
+const SERVER_FETCH_PATHS = ["/", "/lists", "/join", "/statistics", "/admin"];
 
 function isPublicPath(pathname: string): boolean {
     if (pathname.startsWith("/api/auth")) return true;
