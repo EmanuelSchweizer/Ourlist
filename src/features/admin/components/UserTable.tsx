@@ -67,7 +67,7 @@ export const UserTable = ({ users }: Props) => {
       />
 
       {filtered.length === 0 ? (
-        <p className="py-8 text-center text-sm text-slate-500">
+        <p className="py-8 text-center text-sm text-muted">
           No results for &bdquo;{search}&ldquo;
         </p>
       ) : (
