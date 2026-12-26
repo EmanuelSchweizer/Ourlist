@@ -61,7 +61,7 @@ export const ListTitle = ({ selectedList }: Props) => {
             }
             <div className="flex gap-2">
                 <div className="sm:hidden">
-                    <ShowListActivityButton />
+                    <ShowListActivityButton list={selectedList} />
                 </div>
                 <OptionsButton list={selectedList} />
             </div>
