@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { LuShoppingBasket } from "react-icons/lu";
 import { ConnectionStatus } from "@/features/shoppingLists/components/ConnectionStatus";
 import { Avatar } from "@/components/ui/Avatar";
-import { DesktopNav } from "./DesktopNav";
+import { Brand } from "./Brand";
+import { MainNav } from "./MainNav";
+import { ProfileMenu } from "./ProfileMenu";
 import { SideBarMenu } from "./SideBarMenu";
 
 // A top bar on small screens. For signed in users it becomes a sidebar on large screens.
@@ -25,22 +26,20 @@ export const AppShell = ({ children }: Readonly<{ children: React.ReactNode }>) 
           isSignedIn ? "lg:w-62 lg:flex-col lg:items-stretch lg:justify-start lg:gap-1.5 lg:border-r lg:border-border lg:bg-white lg:px-4 lg:py-[22px]" : ""
         } ${isSignedIn && hasOwnHeader ? "max-lg:hidden" : ""}`}
       >
-        <Link href="/" className="flex min-h-11 items-center gap-2.5 font-display text-[22px] font-extrabold text-ink lg:px-1.5 lg:pb-3">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-white">
-            <LuShoppingBasket className="size-[22px]" aria-hidden />
-          </span>
-          Ourlist
-        </Link>
+        <div className="flex items-center gap-2">
+          {isSignedIn && <SideBarMenu />}
+          <Brand className="lg:px-1.5 lg:pb-3" />
+        </div>
         {isSignedIn ? (
           <>
-            <DesktopNav />
+            <MainNav className="max-lg:hidden" />
             <div className="flex items-center gap-2 lg:mt-auto lg:gap-2.5 lg:px-1.5 lg:pt-2">
               <Avatar name={userName} className="hidden size-10 shrink-0 text-[17px] lg:inline-flex" />
               <div className="flex min-w-0 flex-col lg:flex-1">
                 <strong className="hidden truncate text-sm lg:block">{userName}</strong>
                 <ConnectionStatus />
               </div>
-              <SideBarMenu />
+              <ProfileMenu />
             </div>
           </>
         ) : (
