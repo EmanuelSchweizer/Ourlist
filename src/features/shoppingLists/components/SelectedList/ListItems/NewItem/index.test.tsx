@@ -1,9 +1,9 @@
 import '@testing-library/jest-dom';
 import { screen, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { NewItem } from './NewItem';
-import { useShoppingListsStore } from '../../../store';
-import { addListItem } from '../../../actions';
+import { NewItem } from '.';
+import { useShoppingListsStore } from '../../../../store';
+import { addListItem } from '../../../../actions';
 import { ListItem, ShoppingList } from '@/types';
 
 jest.mock("@/features/shoppingLists/actions", () => ({
