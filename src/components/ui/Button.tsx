@@ -4,10 +4,10 @@ import { twMerge } from "tailwind-merge";
 type Intent = "primary" | "secondary"| "danger" | "light"
 
 const BUTTON_STYLES: Record<Intent, string> = {
-  primary: "bg-violet-700 hover:bg-violet-600 text-white font-semibold",
-  secondary: "border hover:bg-violet-100 border-slate-300 bg-slate-100 text-violet-700",
+  primary: "bg-primary hover:bg-primary-hover text-white font-semibold",
+  secondary: "border hover:bg-primary-soft border-border bg-white text-primary",
   danger: "bg-red-50 hover:bg-red-100 text-red-600 font-semibold border border-red-100",
-  light: "bg-transparent hover:bg-violet-100 text-violet-700"
+  light: "bg-transparent hover:bg-primary-soft text-primary"
 } as const;
 
 interface Props extends ButtonProps {
