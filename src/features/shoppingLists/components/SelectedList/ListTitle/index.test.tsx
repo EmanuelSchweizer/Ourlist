@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { Session } from 'next-auth';
 import { useSession } from 'next-auth/react';
 import { useShoppingListsStore } from '../../../store';
@@ -80,6 +80,40 @@ describe("ListTitle", () => {
         expect(screen.getByRole("img", { name: "Dana" })).toBeInTheDocument()
         expect(screen.getByRole("img", { name: "Emanuel" })).toBeInTheDocument()
         expect(screen.getByRole("img", { name: "Mia" })).toBeInTheDocument()
+    })
+
+    it("keeps the full size for a short name", () => {
+        render(<ListTitle selectedList={list} />)
+
+        expect(screen.getByRole("heading", { level: 1 })).toHaveClass("text-4xl", "lg:text-[34px]")
+    })
+
+    it.each(["1", "2"])("shrinks a long name on phones instead of cutting it off (user %s)", (userId) => {
+        signInAs(userId)
+        render(<ListTitle selectedList={{ ...list, name: "Wochenendeinkauf für Oma" }} />)
+
+        const heading = screen.getByRole("heading", { level: 1 })
+        expect(heading).toHaveClass("text-[22px]", "lg:text-[34px]", "wrap-anywhere")
+        expect(heading).not.toHaveClass("truncate")
+    })
+
+    it("finishes editing the name with Enter", () => {
+        render(<ListTitle selectedList={list} />)
+        const input = screen.getByRole("textbox", { name: "list name" })
+        input.focus()
+
+        fireEvent.keyDown(input, { key: "Enter" })
+
+        expect(input).not.toHaveFocus()
+    })
+
+    it("keeps a pasted line break out of the name", () => {
+        render(<ListTitle selectedList={list} />)
+        const input = screen.getByRole("textbox", { name: "list name" })
+
+        fireEvent.change(input, { target: { value: "Food\nand drinks" } })
+
+        expect(input).toHaveValue("Food and drinks")
     })
 
     it("links to the statistics of this list", () => {
