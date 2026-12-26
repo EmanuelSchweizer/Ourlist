@@ -49,7 +49,7 @@ export const DesktopNav = () => {
           </Link>
         );
       })}
-      <AddNewListButton className="h-11 w-full shrink-0 justify-start gap-3 rounded-[14px] border border-dashed border-[#8F89AA] bg-transparent px-3.5 text-[15px] font-semibold text-ink hover:bg-primary-soft">
+      <AddNewListButton className="h-11 w-full shrink-0 justify-start gap-3 rounded-[14px] border border-dashed border-control-border bg-transparent px-3.5 text-[15px] font-semibold text-ink hover:bg-primary-soft">
         <FaPlus className="size-4" aria-hidden />
         New list
       </AddNewListButton>
