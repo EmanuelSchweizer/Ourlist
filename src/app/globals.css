@@ -21,6 +21,16 @@
   --color-ink: #17132B;
   --color-highlight: #C6F24E;
 
+  /* Surfaces and texts on the violet and ink cards. */
+  --color-primary-tint: #7440C9;
+  --color-on-primary-muted: #E4D8FF;
+  --color-on-ink-muted: #C9C4DE;
+  --color-on-ink-faint: #5A547A;
+
+  --color-tile-1: #D9CCFB;
+  --color-tile-2: #FFD9C7;
+  --color-tile-3: #C6F24E;
+
   --color-person-1: #5B21B6;
   --color-person-2: #0F766E;
   --color-person-3: #B4230F;
