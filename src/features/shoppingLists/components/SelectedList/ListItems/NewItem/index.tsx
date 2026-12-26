@@ -1,9 +1,9 @@
 import { Input } from "@/components/ui/Input"
 import { KeyboardEvent, useId, useState } from "react"
 import { ShoppingList } from "@/types"
-import { useAddListItem } from "../../../hooks/ListItems/addListItem"
-import { useShoppingListsStore } from "../../../store"
-import { getSuggestions } from "../../../suggestions"
+import { useAddListItem } from "../../../../hooks/ListItems/addListItem"
+import { useShoppingListsStore } from "../../../../store"
+import { getSuggestions } from "../../../../lib/suggestions"
 import { Button } from "@/components/ui/Button"
 import { FaPlus } from "react-icons/fa6";
 import { twMerge } from "tailwind-merge";
