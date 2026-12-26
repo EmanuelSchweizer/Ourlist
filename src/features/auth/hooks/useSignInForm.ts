@@ -1,5 +1,6 @@
 import { signIn } from "next-auth/react";
 import { useState } from "react";
+import { getReturnPath } from "../lib/returnPath";
 import { useEnterApp } from "./useEnterApp";
 
 const INVALID_CREDENTIALS_ERROR = "Invalid email or password.";
@@ -40,7 +41,7 @@ export function useSignInForm() {
                 return;
             }
 
-            await enterApp();
+            await enterApp(getReturnPath());
         } catch {
             setError("An unexpected error occurred. Please try again.");
         } finally {
