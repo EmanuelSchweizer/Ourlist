@@ -1,18 +1,21 @@
 import { Input } from "@/components/ui/Input"
 import { useState } from "react"
-import { useShoppingListsStore } from "../../../store"
+import { ShoppingList } from "@/types"
 import { useAddListItem } from "../../../hooks/ListItems/addListItem"
 import { Button } from "@/components/ui/Button"
 import { FaPlus } from "react-icons/fa6";
 
-export const NewItem = () => {
+interface Props {
+    list: ShoppingList
+}
+
+export const NewItem = ({ list }: Props) => {
     const [newItemName, setNewItemName] = useState("")
-    const selectedListId = useShoppingListsStore((state) => state.selectedListId)
     const { handleSubmit: addListItem } = useAddListItem()
 
     const handleAdd = async () => {
-        if (!newItemName.trim() || selectedListId === null) return
-        await addListItem(selectedListId, newItemName)
+        if (!newItemName.trim()) return
+        await addListItem(list.id, newItemName)
         setNewItemName("")
     }
 
