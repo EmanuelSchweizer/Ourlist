@@ -1,6 +1,6 @@
 import { twMerge } from "tailwind-merge"
-import { Statistics } from "../computeStatistics"
-import { formatDuration, WEEKDAY_NAMES } from "../formatStatistics"
+import { Statistics } from "../lib/computeStatistics"
+import { formatDuration, WEEKDAY_NAMES } from "../lib/formatStatistics"
 
 export const StatTiles = ({ statistics }: { statistics: Statistics }) => {
     const { boughtTotal, boughtThisWeek, medianMsToBuy, busiestWeekday } = statistics
