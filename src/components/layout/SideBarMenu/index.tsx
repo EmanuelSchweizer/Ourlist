@@ -1,28 +1,22 @@
 import { Drawer } from "@heroui/react";
-import { signOut, useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { logout } from "@/features/auth/actions/logout";
-import { IoLogOutOutline } from "react-icons/io5";
-import { Button } from "../../ui/Button";
-import { FiMoreHorizontal } from "react-icons/fi";
-import { Avatar } from "../../ui/Avatar";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { SideBarLinks } from "./Links";
-import { SideBarHeader } from "./Header";
+import { FiMenu, FiX } from "react-icons/fi";
+import { Button } from "../../ui/Button";
+import { Brand } from "../Brand";
+import { MainNav } from "../MainNav";
 
+// The sidebar of small screens, sliding in from the left.
 export function SideBarMenu() {
     const [isOpen, setIsOpen] = useState(false)
-    const router = useRouter();
-    const { data: session } = useSession();
-    const userName = session?.user?.name?.trim() || "?"
+    const pathname = usePathname();
+    const [shownPathname, setShownPathname] = useState(pathname)
 
-    const handleLogout = async () => {
-        await logout()
-        await signOut({ redirect: false });
-        router.refresh();
-        router.push("/signIn");
+    // Also closes after a new list was created, which navigates without a click on a link.
+    if (pathname !== shownPathname) {
+        setShownPathname(pathname)
         setIsOpen(false)
-    };
+    }
 
     return (
         <Drawer >
@@ -30,34 +24,31 @@ export function SideBarMenu() {
                 aria-label="open sidebar"
                 intent="light"
                 isIconOnly
-                className="size-11 shrink-0 rounded-full lg:rounded-[14px] lg:border lg:border-border lg:bg-white lg:text-ink"
+                className="size-11 shrink-0 rounded-[14px] border border-border bg-white text-ink lg:hidden"
                 onPress={() => setIsOpen(true)}
             >
-                <Avatar name={userName} className="size-10 border-2 border-white text-[17px] lg:hidden" />
-                <FiMoreHorizontal className="hidden size-5 lg:block" aria-hidden />
+                <FiMenu className="size-5" aria-hidden />
             </Button>
             <Drawer.Backdrop isOpen={isOpen} onOpenChange={setIsOpen}>
-                <Drawer.Content placement="right">
+                <Drawer.Content placement="left">
                     <Drawer.Dialog>
-                        <Drawer.Header>
+                        <Drawer.Header className="flex-row items-center justify-between">
                             <Drawer.Heading>
-                                <SideBarHeader/>
+                                <Brand />
                             </Drawer.Heading>
-                        </Drawer.Header>
-                        <Drawer.Body>
-                            <SideBarLinks setIsOpen={setIsOpen}/>
-                        </Drawer.Body>
-                        <Drawer.Footer>
                             <Button
                                 slot="close"
-                                intent="secondary"
-                                className="w-full justify-center gap-2 border-none bg-transparent text-danger hover:bg-danger/10 hover:text-danger"
-                                onClick={() => void handleLogout()}
+                                aria-label="close sidebar"
+                                intent="light"
+                                isIconOnly
+                                className="size-11 rounded-full text-muted"
                             >
-                                <IoLogOutOutline height={20} width={20} />
-                                Log out
+                                <FiX className="size-5" aria-hidden />
                             </Button>
-                        </Drawer.Footer>
+                        </Drawer.Header>
+                        <Drawer.Body>
+                            <MainNav onNavigate={() => setIsOpen(false)} />
+                        </Drawer.Body>
                     </Drawer.Dialog>
                 </Drawer.Content>
             </Drawer.Backdrop>
