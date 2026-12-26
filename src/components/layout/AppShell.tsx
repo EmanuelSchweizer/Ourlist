@@ -43,7 +43,7 @@ export const AppShell = ({ children }: Readonly<{ children: React.ReactNode }>) 
               <ProfileMenu />
             </div>
           </>
-        ) : (
+        ) : pathname !== "/signIn" && (
           <Link href="/signIn" className="text-sm font-semibold text-primary hover:text-primary-hover underline">
             Sign in
           </Link>
