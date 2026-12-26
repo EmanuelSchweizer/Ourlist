@@ -6,6 +6,7 @@ import { useShoppingListsStore } from "../../../store"
 import { getSuggestions } from "../../../suggestions"
 import { Button } from "@/components/ui/Button"
 import { FaPlus } from "react-icons/fa6";
+import { twMerge } from "tailwind-merge";
 import { SuggestionList, suggestionId } from "./SuggestionList"
 
 interface Props {
@@ -62,10 +63,16 @@ export const NewItem = ({ list }: Props) => {
         }
     }
 
+    // With open suggestions it becomes a sheet on small screens and a dropdown below the input on large ones.
     return (
-        <div className="flex min-h-0 flex-col border-t border-gray-200 bg-gray-50 rounded-b-2xl">
+        <div
+            className={twMerge(
+                "flex min-h-0 flex-col border-t border-border lg:order-first lg:flex-col-reverse lg:gap-2 lg:border-t-0",
+                isOpen && "rounded-t-3xl border-t-0 bg-white shadow-[0_-8px_30px_rgba(23,19,43,0.12)] lg:rounded-none lg:bg-transparent lg:shadow-none"
+            )}
+        >
             {isOpen && (
-                <div className="flex min-h-0 flex-col px-2 pt-2">
+                <div className="flex min-h-0 flex-col px-3 pt-3 lg:rounded-[18px] lg:bg-white lg:p-1.5 lg:shadow-[0_14px_34px_rgba(23,19,43,0.14)]">
                     <SuggestionList
                         id={listboxId}
                         suggestions={suggestions}
@@ -75,7 +82,7 @@ export const NewItem = ({ list }: Props) => {
                     />
                 </div>
             )}
-            <div className="flex shrink-0 items-center gap-3 px-4 py-3">
+            <div className={twMerge("flex shrink-0 items-center gap-2.5 px-4 pt-3 pb-5 lg:p-0", isOpen && "px-3 pt-2.5 pb-3")}>
                 <Input
                     role="combobox"
                     aria-label="new item name input"
@@ -84,23 +91,22 @@ export const NewItem = ({ list }: Props) => {
                     aria-controls={isOpen ? listboxId : undefined}
                     aria-activedescendant={isOpen && suggestions[activeIndex] ? suggestionId(listboxId, activeIndex) : undefined}
                     autoComplete="off"
-                    placeholder="Enter new item..."
+                    placeholder="Add an item"
                     value={newItemName}
                     onChange={(e) => handleChange(e.target.value)}
                     onBlur={close}
                     onKeyDown={handleKeyDown}
-                    className="bg-white shadow-none focus:shadow-field"
+                    className="h-[52px] rounded-[18px] border-2 border-border bg-white px-4 text-[17px] shadow-none focus:border-primary focus:ring-0 sm:text-[17px]"
                 />
                 <Button
                     aria-label="add item button"
-                    size="sm"
                     isIconOnly
                     intent="primary"
                     isDisabled={!newItemName.trim()}
                     onClick={() => handleAdd(newItemName)}
-                    className={"w-11"}
+                    className="size-[52px] min-w-[52px] shrink-0 rounded-[18px]"
                 >
-                    <FaPlus size={14}/>
+                    <FaPlus className="size-5" aria-hidden />
                 </Button>
             </div>
         </div>
