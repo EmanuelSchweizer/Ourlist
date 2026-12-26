@@ -51,7 +51,7 @@ export function SideBarMenu() {
                             <Button
                                 slot="close"
                                 intent="secondary"
-                                className="w-full justify-center gap-2 border-none bg-transparent text-red-600 hover:bg-red-50 hover:text-red-700"
+                                className="w-full justify-center gap-2 border-none bg-transparent text-danger hover:bg-danger/10 hover:text-danger"
                                 onClick={() => void handleLogout()}
                             >
                                 <IoLogOutOutline height={20} width={20} />
