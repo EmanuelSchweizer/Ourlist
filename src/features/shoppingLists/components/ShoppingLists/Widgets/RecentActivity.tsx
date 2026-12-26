@@ -3,7 +3,7 @@
 import { useSession } from "next-auth/react"
 import { Avatar } from "@/components/ui/Avatar"
 import { ShoppingList } from "@/types"
-import { groupActivity } from "../ListActivity/ActivityFeed/groupActivity"
+import { groupActivity } from "../../ListActivity/ActivityFeed/groupActivity"
 
 const MAX_EVENTS = 4
 
