@@ -1,5 +1,5 @@
-import { normalizeName } from "@/features/shoppingLists/suggestions"
-import { countPerPeriod, startOfWeek, weekStarts } from "@/features/shoppingLists/weeklyPurchases"
+import { normalizeName } from "@/features/shoppingLists/lib/suggestions"
+import { countPerPeriod, startOfWeek, weekStarts } from "@/features/shoppingLists/lib/weeklyPurchases"
 import { ListItem, ShoppingList } from "@/types"
 
 const TOP_ITEM_COUNT = 6
