@@ -1,8 +1,9 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { AppShell } from './AppShell';
+import { logout } from '@/features/auth/actions/logout';
 import { useShoppingListsStore } from '@/features/shoppingLists/store';
-import { useSession } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import { Session } from 'next-auth';
 import userEvent from '@testing-library/user-event';
 import { usePathname, useRouter } from 'next/navigation';
@@ -12,6 +13,10 @@ jest.mock("next/navigation");
 
 jest.mock("next-auth/jwt", () => ({
     getToken: jest.fn(),
+}));
+
+jest.mock("@/features/auth/actions/logout", () => ({
+    logout: jest.fn(),
 }));
 
 jest.mock("next/headers", () => ({
@@ -24,6 +29,13 @@ jest.mock("@/lib/server/api-client", () => ({
 
 const mockUseSession = useSession as jest.Mock;
 const mockUseRouter = useRouter as jest.Mock;
+
+const signIn = (user: { isAdmin?: boolean } = {}) => mockUseSession.mockReturnValue({
+    data: { user: { id: "1", name: "Dana", email: "dana@example.com", ...user }, expires: "999_999_999" } as Session,
+    status: "authenticated",
+});
+
+const sidebar = () => within(screen.getByRole("navigation", { name: "Main" }));
 
 describe("AppShell", () => {
     beforeEach(() => {
@@ -146,5 +158,68 @@ describe("AppShell", () => {
         const banner = screen.getByRole("banner")
         if (isHidden) expect(banner).toHaveClass("max-lg:hidden")
         else expect(banner).not.toHaveClass("max-lg:hidden")
+    })
+
+    it("lists every page in the sidebar for admins, without opening a menu", () => {
+        signIn({ isAdmin: true });
+        render(<AppShell>content</AppShell>)
+
+        expect(sidebar().getByRole("link", { name: "Admin Panel" })).toHaveAttribute("href", "/admin")
+    })
+
+    it("has no admin panel in the sidebar for other users", () => {
+        signIn();
+        render(<AppShell>content</AppShell>)
+
+        expect(sidebar().queryByRole("link", { name: "Admin Panel" })).not.toBeInTheDocument()
+    })
+
+    it("opens only the profile with the log out button from the profile button", async () => {
+        const user = userEvent.setup()
+        signIn({ isAdmin: true });
+        render(<AppShell>content</AppShell>)
+
+        await user.click(screen.getByRole("button", { name: "open profile" }))
+
+        const profile = within(screen.getByRole("dialog"))
+        expect(profile.getByText("dana@example.com")).toBeInTheDocument()
+        expect(profile.getByRole("button", { name: /Log out/ })).toBeInTheDocument()
+        expect(profile.queryByRole("link")).not.toBeInTheDocument()
+    })
+
+    it("logs out from the profile", async () => {
+        const user = userEvent.setup()
+        signIn();
+        render(<AppShell>content</AppShell>)
+
+        await user.click(screen.getByRole("button", { name: "open profile" }))
+        await user.click(screen.getByRole("button", { name: /Log out/ }))
+
+        await waitFor(() => expect(signOut).toHaveBeenCalled())
+        expect(logout).toHaveBeenCalled()
+    })
+
+    it("opens the navigation without log out from the menu button", async () => {
+        const user = userEvent.setup()
+        signIn();
+        render(<AppShell>content</AppShell>)
+
+        await user.click(screen.getByRole("button", { name: "open sidebar" }))
+
+        const menu = within(screen.getByRole("dialog"))
+        expect(menu.getByRole("link", { name: "Statistics" })).toHaveAttribute("href", "/statistics")
+        expect(menu.getByRole("button", { name: "New list" })).toBeInTheDocument()
+        expect(menu.queryByRole("button", { name: /Log out/ })).not.toBeInTheDocument()
+    })
+
+    it("closes the menu after following a link", async () => {
+        const user = userEvent.setup()
+        signIn();
+        render(<AppShell>content</AppShell>)
+
+        await user.click(screen.getByRole("button", { name: "open sidebar" }))
+        await user.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Statistics" }))
+
+        await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
     })
 })
