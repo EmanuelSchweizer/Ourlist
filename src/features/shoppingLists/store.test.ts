@@ -1,9 +1,12 @@
 import { ListItem, ShoppingList } from "@/types";
 import { useShoppingListsStore } from "./store";
+import { getAllShoppingLists } from "./actions";
 
 jest.mock("./actions", () => ({
     getAllShoppingLists: jest.fn(),
 }));
+
+const mockGetAllShoppingLists = getAllShoppingLists as jest.Mock;
 
 const item = (id: number, name = `item ${id}`): ListItem => ({
     id,
@@ -53,5 +56,40 @@ describe("shopping list store: addListItem", () => {
         const items = useShoppingListsStore.getState().shoppingLists[0].items;
         expect(items).toHaveLength(1);
         expect(items[0].name).toBe("new");
+    });
+});
+
+describe("shopping list store: updateShoppingList", () => {
+    it("keeps the items, because the rename response of the API has none", () => {
+        useShoppingListsStore.setState({ shoppingLists: [list([item(1)])] });
+
+        useShoppingListsStore.getState().updateShoppingList({ ...list([]), name: "renamed" });
+
+        const [updated] = useShoppingListsStore.getState().shoppingLists;
+        expect(updated.name).toBe("renamed");
+        expect(updated.items).toHaveLength(1);
+    });
+});
+
+describe("shopping list store: fetchShoppingLists", () => {
+    beforeEach(() => {
+        jest.resetAllMocks();
+        useShoppingListsStore.setState({ shoppingLists: [], hasLoaded: false });
+    });
+
+    it("sets hasLoaded once the lists are loaded", async () => {
+        mockGetAllShoppingLists.mockResolvedValue({ success: true, data: [list([])] });
+
+        await useShoppingListsStore.getState().fetchShoppingLists();
+
+        expect(useShoppingListsStore.getState().hasLoaded).toBe(true);
+    });
+
+    it("leaves hasLoaded unset when loading fails", async () => {
+        mockGetAllShoppingLists.mockResolvedValue({ success: false, message: "fetch failed." });
+
+        await useShoppingListsStore.getState().fetchShoppingLists();
+
+        expect(useShoppingListsStore.getState().hasLoaded).toBe(false);
     });
 });
