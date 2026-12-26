@@ -58,6 +58,7 @@ and on the right the activity feed and a chart of who bought what. The green
   days and added vs. bought, filtered by list and period
 - **Auth** — sign up, sign in (credentials or Google), automatic token refresh
 - **Admin panel** — manage users (edit, update password, delete)
+- **Delete account** — in the profile menu; removes your own lists for good
 
 ## Tech stack
 
