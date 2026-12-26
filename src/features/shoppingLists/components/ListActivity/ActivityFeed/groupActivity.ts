@@ -1,4 +1,4 @@
-import { ShoppingList, UserSummary } from "@/types"
+import { ListItem, UserSummary } from "@/types"
 
 export type ActivityType = "added" | "bought"
 
@@ -9,6 +9,7 @@ export interface ActivityGroup {
     type: ActivityType
     itemNames: string[]
     day: Date
+    latestAt: Date
 }
 
 const startOfDay = (date: Date) => {
@@ -27,7 +28,7 @@ export const formatActivityDay = (day: Date) => {
     return day.toLocaleDateString("en-US", { day: "2-digit", month: "2-digit", year: "numeric" })
 }
 
-export const groupActivity = (selectedList: ShoppingList): ActivityGroup[] => {
+export const groupActivity = (items: ListItem[]): ActivityGroup[] => {
     const groups = new Map<string, ActivityGroup>()
 
     const addEvent = (user: UserSummary, date: Date, type: ActivityType, itemName: string) => {
@@ -36,17 +37,18 @@ export const groupActivity = (selectedList: ShoppingList): ActivityGroup[] => {
         const existing = groups.get(key)
         if (existing) {
             existing.itemNames.push(itemName)
+            if (date > existing.latestAt) existing.latestAt = date
         } else {
-            groups.set(key, { key, userId: user.id, userName: user.name, type, itemNames: [itemName], day })
+            groups.set(key, { key, userId: user.id, userName: user.name, type, itemNames: [itemName], day, latestAt: date })
         }
     }
 
-    selectedList.items.forEach(item => {
+    items.forEach(item => {
         addEvent(item.createdByUser, new Date(item.createdAt), "added", item.name)
         if (item.bought && item.boughtByUser && item.boughtAt) {
             addEvent(item.boughtByUser, new Date(item.boughtAt), "bought", item.name)
         }
     })
 
-    return Array.from(groups.values()).sort((a, b) => b.day.getTime() - a.day.getTime())
+    return Array.from(groups.values()).sort((a, b) => b.latestAt.getTime() - a.latestAt.getTime())
 }
