@@ -46,7 +46,7 @@ export const ListItems = ({ selectedList }: Props) => {
                 ))}
                 {boughtItems.length > 0 && <BoughtItemsAccordion items={boughtItems} />}
             </div>
-            <NewItem />
+            <NewItem list={selectedList} />
         </div>
     )
 }
