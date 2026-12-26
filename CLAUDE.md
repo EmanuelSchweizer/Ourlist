@@ -142,9 +142,13 @@ The `demo` credentials provider signs in without input via `/User/demo`. The
 JWT keeps `demoExpiresAt`, and the middleware signs an expired demo out,
 because the API has deleted that user by then.
 
+Lists are shared with an invite link. `app/join/[token]` joins on the server
+and redirects to the list; signed-out visitors return to it through
+`callbackUrl` (`features/auth/lib/returnPath.ts`).
+
 `src/middleware.ts` protects everything except `/signIn`, `/signUp`,
 `/api/auth/*`, and static assets. Paths listed in `SERVER_FETCH_PATHS`
-(`/`, `/lists`, `/statistics` and `/admin`) hit `/api/auth/session` first to force NextAuth's
+(`/`, `/lists`, `/join`, `/statistics` and `/admin`) hit `/api/auth/session` first to force NextAuth's
 own refresh logic to run and write a refreshed cookie, since `authFetch` reads
 the JWT cookie directly and never triggers that refresh itself.
 
