@@ -1,6 +1,6 @@
 import { FiClock } from "react-icons/fi"
 import { ListItem } from "@/types"
-import { BOUGHT_VISIBLE_MINUTES, minutesLeft } from "../../../visibility"
+import { BOUGHT_VISIBLE_MINUTES, minutesLeft } from "../../../lib/visibility"
 import { ListItemRow } from "./ListItemRow"
 
 interface Props {
