@@ -1,35 +1,35 @@
-import { ShoppingList } from "@/types"
-import { IoIosArrowForward } from "react-icons/io"
-import { useShoppingListsStore } from "../../store"
-import { Avatar } from "@/components/ui/Avatar"
+import Link from "next/link"
 import { useSession } from "next-auth/react"
+import { IoIosArrowForward } from "react-icons/io"
+import { Avatar } from "@/components/ui/Avatar"
+import { ShoppingList } from "@/types"
 
 interface Props {
     list: ShoppingList
-    isLast?: boolean
+    isActive: boolean
+    isLast: boolean
 }
 
-export const ShoppingListRow = ({ list, isLast }: Props) => {
-    const { setSelectedListId, selectedListId } = useShoppingListsStore()
+export const ShoppingListRow = ({ list, isActive, isLast }: Props) => {
     const session = useSession()
-
     const isUserListOwner = Number(session.data?.user.id) === list.ownerId
-    const isSelected = list.id === selectedListId
 
     return (
-        <div className={`hover:bg-violet-50 hover:text-violet-900 cursor-pointer border-l-4 rounded-lg ${isSelected ? "bg-violet-50 text-violet-900 border-violet-600" : "border-transparent"}`}>
-            <div
-                onClick={() => setSelectedListId(list.id)}
-                className={`flex items-center justify-between mx-3 p-4 ${isLast ? "" : "border-b border-gray-200"}`}>
+        <Link
+            href={`/lists/${list.id}`}
+            aria-current={isActive ? "page" : undefined}
+            className={`block hover:bg-primary-soft border-l-4 rounded-lg ${isActive ? "bg-primary-soft text-primary border-primary" : "border-transparent"}`}
+        >
+            <div className={`flex min-h-14 items-center justify-between mx-3 px-4 ${isLast ? "" : "border-b border-border"}`}>
                 <div className="flex items-center min-w-0 gap-2">
                     <p className="truncate">{list.name}</p>
                     {!isUserListOwner && <Avatar name={list.ownerName} size="sm" className="shrink-0" />}
                 </div>
-                <div className={`flex items-center space-x-2 ${isSelected ? "text-violet-900" : "text-gray-500"}`}>
+                <div className={`flex items-center space-x-2 ${isActive ? "text-primary" : "text-muted"}`}>
                     <p>{`${list.items.filter(i => i.bought).length} / ${list.items.length}`}</p>
                     <IoIosArrowForward width={20} height={20} />
                 </div>
             </div>
-        </div>
+        </Link>
     )
 }
