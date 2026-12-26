@@ -1,7 +1,7 @@
 import { useSession } from "next-auth/react"
 import { Doughnut } from "react-chartjs-2"
-import { Buyer } from "../computeStatistics"
-import { describeValues } from "../formatStatistics"
+import { Buyer } from "../../lib/computeStatistics"
+import { describeValues } from "../../lib/formatStatistics"
 import { themeColor } from "./chartSetup"
 import { ChartCard } from "./ChartCard"
 
