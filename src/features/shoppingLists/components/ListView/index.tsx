@@ -4,8 +4,8 @@ import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { ErrorScreen } from "@/components/ui/ErrorScreen"
 import { LoadingScreen } from "@/components/ui/LoadingScreen"
+import { ListStatistics } from "@/features/statistics/components/ListStatistics"
 import { useShoppingListsStore } from "../../store"
-import { PurchaseChart } from "../ListActivity/PurchaseChart"
 import { SelectedList } from "../SelectedList"
 
 interface Props {
@@ -31,7 +31,7 @@ export const ListView = ({ listId }: Props) => {
 
     return (
         <div className="mx-auto h-full min-h-0 w-full max-w-7xl lg:px-8 lg:py-7">
-            <SelectedList list={list} aside={<PurchaseChart selectedList={list} />} />
+            <SelectedList list={list} aside={<ListStatistics list={list} />} />
         </div>
     )
 }
