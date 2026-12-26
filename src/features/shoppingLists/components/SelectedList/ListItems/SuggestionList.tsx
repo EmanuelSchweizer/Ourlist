@@ -26,7 +26,7 @@ const HighlightedName = ({ name, query }: { name: string; query: string }) => {
 }
 
 export const SuggestionList = ({ id, suggestions, query, activeIndex, onSelect }: Props) => (
-    <ul id={id} role="listbox" aria-label="Suggestions" className="flex min-h-0 flex-col gap-1 overflow-y-auto">
+    <ul id={id} role="listbox" aria-label="Suggestions" className="flex min-h-0 flex-col gap-1 overflow-y-auto lg:gap-0.5">
         {suggestions.map((suggestion, index) => (
             <li
                 key={suggestion.name}
@@ -39,13 +39,13 @@ export const SuggestionList = ({ id, suggestions, query, activeIndex, onSelect }
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => onSelect(suggestion.name)}
                 className={twMerge(
-                    "flex min-h-12 shrink-0 cursor-pointer items-center gap-3 rounded-2xl px-3.5 text-ink hover:bg-primary-soft",
+                    "flex min-h-12 shrink-0 cursor-pointer items-center gap-3 rounded-[14px] px-3.5 text-[17px] text-ink hover:bg-primary-soft",
                     index === activeIndex && "bg-primary-soft"
                 )}
             >
                 <HighlightedName name={suggestion.name} query={query} />
-                <span className="shrink-0 text-xs text-muted">{suggestion.count}× added</span>
-                <FaPlus size={14} className="shrink-0 text-primary" aria-hidden />
+                <span className="shrink-0 text-[13px] text-muted">{suggestion.count}× added</span>
+                <FaPlus size={16} className="shrink-0 text-primary" aria-hidden />
             </li>
         ))}
     </ul>
