@@ -5,6 +5,7 @@ import Link from "next/link"
 import { FiChevronLeft } from "react-icons/fi"
 import { ErrorScreen } from "@/components/ui/ErrorScreen"
 import { LoadingScreen } from "@/components/ui/LoadingScreen"
+import { MenuSlot } from "@/components/ui/MenuSlot"
 import { useNow } from "@/features/shoppingLists/hooks/useNow"
 import { useShoppingListsStore } from "@/features/shoppingLists/store"
 import { computeStatistics, Period } from "../computeStatistics"
@@ -48,6 +49,7 @@ export const StatisticsView = ({ initialListId }: { initialListId: number | null
             <div className="mx-auto flex max-w-xl flex-col gap-3 px-4 pt-[18px] pb-8 lg:max-w-6xl lg:gap-[18px] lg:px-8 lg:py-7">
                 <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
                     <div className="flex items-center gap-3">
+                        <MenuSlot />
                         <Link
                             href={originList ? `/lists/${originList.id}` : "/"}
                             aria-label={originList ? `Back to ${originList.name}` : "All lists"}
