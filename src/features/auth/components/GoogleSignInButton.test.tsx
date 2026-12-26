@@ -26,8 +26,19 @@ describe("Google SignIn button", () => {
 
         await user.click(screen.getByRole('button', { name: /Sign in with Google/i }))
 
-        await waitFor(() => expect(mockSignIn).toHaveBeenCalledWith('google'))
+        await waitFor(() => expect(mockSignIn).toHaveBeenCalledWith('google', { callbackUrl: '/' }))
         expect(mockPush).not.toHaveBeenCalled()
         expect(mockRefresh).not.toHaveBeenCalled()
+    })
+
+    it("returns to the invite link after signing in with google", async () => {
+        const user = userEvent.setup()
+        window.history.pushState({}, "", "/signIn?callbackUrl=%2Fjoin%2Fabc")
+        render(<GoogleSignInButton />)
+
+        await user.click(screen.getByRole('button', { name: /Sign in with Google/i }))
+
+        expect(mockSignIn).toHaveBeenCalledWith('google', { callbackUrl: '/join/abc' })
+        window.history.pushState({}, "", "/")
     })
 })
