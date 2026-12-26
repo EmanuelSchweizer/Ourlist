@@ -135,7 +135,7 @@ describe("AppShell", () => {
         expect(screen.getByText("Dana")).toBeInTheDocument()
     })
 
-    it.each([["/lists/7", true], ["/", false]])("leaves the top bar on small screens to the page on %s: %s", (pathname, isHidden) => {
+    it.each([["/lists/7", true], ["/statistics", true], ["/", false]])("leaves the top bar on small screens to the page on %s: %s", (pathname, isHidden) => {
         mockUseSession.mockReturnValue({
             data: { user: { id: "1" }, expires: "999_999_999" } as Session,
             status: "authenticated",
