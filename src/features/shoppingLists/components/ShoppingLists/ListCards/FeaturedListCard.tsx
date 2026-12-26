@@ -2,11 +2,18 @@ import Link from "next/link"
 import { AvatarStack } from "@/components/ui/AvatarStack"
 import { ShoppingList } from "@/types"
 import { formatUpdatedAgo, getParticipants, summarizeList } from "../../../lib/listSummary"
+import { getNameLength, NameLength } from "../../../lib/nameLength"
 import { ProgressBar } from "./ProgressBar"
 
 interface Props {
     list: ShoppingList
     now: Date
+}
+
+const NAME_SIZES: Record<NameLength, string> = {
+    short: "text-[38px]",
+    medium: "text-[30px]",
+    long: "text-[24px]",
 }
 
 export const FeaturedListCard = ({ list, now }: Props) => {
@@ -21,9 +28,10 @@ export const FeaturedListCard = ({ list, now }: Props) => {
                 <span className="text-[13px] font-semibold text-on-primary-muted">{formatUpdatedAgo(lastChangedAt, now)}</span>
                 <AvatarStack users={getParticipants(list)} avatarClassName="size-7 text-xs" />
             </div>
-            <div className="flex items-end justify-between gap-3 font-display text-[38px] font-extrabold leading-none">
-                <span className="min-w-0 truncate">{list.name}</span>
-                <span className="shrink-0 text-highlight">
+            {/* The count moves to its own line when the name needs the whole width. */}
+            <div className="flex flex-wrap items-end justify-between gap-3 font-display text-[38px] font-extrabold leading-none">
+                <span className={`min-w-0 leading-tight wrap-anywhere lg:text-[38px] ${NAME_SIZES[getNameLength(list.name)]}`}>{list.name}</span>
+                <span className="ms-auto shrink-0 text-highlight">
                     {openCount} <span className="font-sans text-[15px] font-semibold text-white">to buy</span>
                 </span>
             </div>
