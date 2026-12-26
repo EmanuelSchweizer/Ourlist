@@ -59,6 +59,8 @@ and on the right the activity feed and a chart of who bought what. The green
   connection is up ("Live" or "Offline")
 - **Sharing** — copy or send an invite link that is valid for 7 days; whoever
   opens it joins the list after signing in. The owner can remove participants
+- **Participants** — initials show who is on a list; hovering over them shows the
+  name
 - **Activity** — a per-list, per-day log of who added or bought which items
 - **Statistics** — purchases over time, who shops, most bought items, shopping
   days and added vs. bought, filtered by list and period
