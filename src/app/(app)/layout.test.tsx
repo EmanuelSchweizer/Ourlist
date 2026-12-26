@@ -20,6 +20,7 @@ jest.mock("../providers", () => ({
     Providers: ({ children }: { children: React.ReactNode }) => children,
 }));
 jest.mock("@/features/auth/actions/logout", () => ({ logout: jest.fn() }));
+jest.mock("@/features/auth/actions/deleteAccount", () => ({ deleteAccount: jest.fn() }));
 jest.mock("@/features/shoppingLists/SocketConnection", () => ({
     SocketConnection: () => null,
 }));
