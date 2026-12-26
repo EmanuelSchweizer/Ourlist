@@ -138,6 +138,10 @@ doesn't re-run on every request after a single failure.
 replaces those types instead of extending them; restart the TS server after
 editing it.
 
+The `demo` credentials provider signs in without input via `/User/demo`. The
+JWT keeps `demoExpiresAt`, and the middleware signs an expired demo out,
+because the API has deleted that user by then.
+
 `src/middleware.ts` protects everything except `/signIn`, `/signUp`,
 `/api/auth/*`, and static assets. Paths listed in `SERVER_FETCH_PATHS`
 (`/`, `/lists`, `/statistics` and `/admin`) hit `/api/auth/session` first to force NextAuth's
