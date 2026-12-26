@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ConnectionStatus } from "@/features/shoppingLists/components/ConnectionStatus";
 import { Avatar } from "@/components/ui/Avatar";
+import { MenuSlotProvider } from "@/components/ui/MenuSlot";
 import { Brand } from "./Brand";
 import { MainNav } from "./MainNav";
 import { ProfileMenu } from "./ProfileMenu";
@@ -48,7 +49,9 @@ export const AppShell = ({ children }: Readonly<{ children: React.ReactNode }>) 
           </Link>
         )}
       </header>
-      <main className="min-h-0 min-w-0 flex-1 overflow-hidden">{children}</main>
+      <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
+        <MenuSlotProvider menu={isSignedIn ? <SideBarMenu /> : null}>{children}</MenuSlotProvider>
+      </main>
     </div>
   );
 };
