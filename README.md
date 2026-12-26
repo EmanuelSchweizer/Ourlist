@@ -3,7 +3,13 @@
 Shared shopping lists with real-time sync. Create a list, share it with
 someone, and both see changes as they happen.
 
+**[Try it live](https://main.d25gbxyfdrhls6.amplifyapp.com/signIn)** — "Try the
+demo" opens a filled account without signing up. Each demo gets its own data,
+which is deleted on log out or after 2 hours.
+
 ## Screenshots
+
+The screenshots show the previous design.
 
 <p align="center">
   <img src="docs/screenshots/desktop-lists.png" alt="Ourlist on desktop with lists, items, activity feed and purchase chart" width="820">
@@ -51,12 +57,13 @@ and on the right the activity feed and a chart of who bought what. The green
 - **Live updates** — when someone adds, renames, checks off or removes an item,
   everyone who has the list open sees it right away. The app shows whether the
   connection is up ("Live" or "Offline")
-- **Sharing** — share a list with other users by email and manage participants
-  (add/remove)
+- **Sharing** — copy or send an invite link that is valid for 7 days; whoever
+  opens it joins the list after signing in. The owner can remove participants
 - **Activity** — a per-list, per-day log of who added or bought which items
 - **Statistics** — purchases over time, who shops, most bought items, shopping
   days and added vs. bought, filtered by list and period
 - **Auth** — sign up, sign in (credentials or Google), automatic token refresh
+- **Demo** — a temporary account with sample lists and purchase history
 - **Admin panel** — manage users (edit, update password, delete)
 - **Delete account** — in the profile menu; removes your own lists for good
 
@@ -67,6 +74,31 @@ client, Chart.js, Jest
 
 Backend: [Ourlist_WebAPI](https://github.com/EmanuelSchweizer/Ourlist_WebAPI) —
 ASP.NET Core (.NET 10), PostgreSQL, EF Core.
+
+## Running locally
+
+Needs Node.js and a running [API](https://github.com/EmanuelSchweizer/Ourlist_WebAPI).
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+The app runs on `http://localhost:3000`. Set these in `.env.local`:
+
+| Variable | Value |
+|---|---|
+| `API_URL` | Base URL of the API, for example `http://localhost:8080` |
+| `BACKEND_API_KEY` | The `ApiKey` of the API |
+| `NEXTAUTH_SECRET` | Any long random string |
+| `NEXTAUTH_URL` | `http://localhost:3000` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Only for Google sign-in |
+| `NEXT_PUBLIC_SIGNALR_URL` | SignalR hub of the API, see below |
+
+```bash
+npm run lint && npm test && npm run build
+```
 
 ## Architecture
 
