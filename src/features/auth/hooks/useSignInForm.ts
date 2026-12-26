@@ -1,6 +1,6 @@
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useEnterApp } from "./useEnterApp";
 
 const INVALID_CREDENTIALS_ERROR = "Invalid email or password.";
 
@@ -17,7 +17,7 @@ function parseSignInFields(formData: FormData): SignInFields {
 }
 
 export function useSignInForm() {
-    const router = useRouter();
+    const enterApp = useEnterApp();
     const [error, setError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -40,13 +40,7 @@ export function useSignInForm() {
                 return;
             }
 
-            // Refresh to ensure session is fully loaded before redirecting
-            router.refresh();
-
-            // Small delay to allow session to be established
-            await new Promise(resolve => setTimeout(resolve, 100));
-
-            router.push("/");
+            await enterApp();
         } catch {
             setError("An unexpected error occurred. Please try again.");
         } finally {

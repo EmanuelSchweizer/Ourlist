@@ -1,6 +1,7 @@
 import { SignInForm } from "@/features/auth/components/forms/SignInForm";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { AuthCard } from "@/features/auth/components/AuthCard";
+import { DemoSignInButton } from "@/features/auth/components/DemoSignInButton";
 import { AUTH_LINK_CLASSES } from "@/features/auth/components/authStyles";
 import Link from "next/link";
 
@@ -16,6 +17,7 @@ export const SignInPage = () => {
                     Create an account
                 </Link>
             </p>
+            <DemoSignInButton />
         </AuthCard>
     )
 }

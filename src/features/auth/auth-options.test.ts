@@ -17,6 +17,11 @@ const credentialsProvider = authOptions.providers.find(
     (p) => p.id === "credentials"
 )!;
 
+// Both credentials providers have the id "credentials" until NextAuth merges their options.
+const demoProvider = authOptions.providers.find(
+    (p) => p.options?.id === "demo"
+);
+
 const jwt = authOptions.callbacks!.jwt!;
 const session = authOptions.callbacks!.session!;
 
@@ -84,6 +89,43 @@ describe("authorize", () => {
     });
 });
 
+describe("demo authorize", () => {
+    beforeEach(() => {
+        jest.resetAllMocks();
+    });
+
+    it("creates a demo user in the backend and returns it with its expiry", async () => {
+        mockServerFetch.mockResolvedValue({
+            user: { id: 7, name: "Demo User", email: "demo-1@ourlist.demo", roleName: "demoAdmin" },
+            token: "access-token",
+            refreshToken: "refresh-token",
+            demoExpiresAt: "2026-01-01T12:00:00Z",
+        });
+
+        const result = await demoProvider!.options.authorize({});
+
+        expect(mockServerFetch).toHaveBeenCalledWith("/User/demo", { method: "POST" });
+        expect(result).toEqual({
+            id: "7",
+            name: "Demo User",
+            email: "demo-1@ourlist.demo",
+            isAdmin: true,
+            accessToken: "access-token",
+            refreshToken: "refresh-token",
+            roleName: "demoAdmin",
+            demoExpiresAt: Date.UTC(2026, 0, 1, 12),
+        });
+    });
+
+    it("returns null when the backend can't create a demo user", async () => {
+        mockServerFetch.mockRejectedValue(new Error("too many requests"));
+
+        const result = await demoProvider!.options.authorize({});
+
+        expect(result).toBeNull();
+    });
+});
+
 describe("jwt callback", () => {
     beforeEach(() => {
         jest.resetAllMocks();
@@ -108,6 +150,15 @@ describe("jwt callback", () => {
             accessToken: "access-token",
             refreshToken: "refresh-token",
         });
+    });
+
+    it("keeps the demo expiry when signing in as a demo user", async () => {
+        const user = { id: "7", accessToken: "access-token", demoExpiresAt: 1234 } as User;
+        const account = { providerAccountId: "7", provider: "demo", type: "credentials" } as Account;
+
+        const result = await jwt({ token: {} as JWT, user, account });
+
+        expect(result).toMatchObject({ userId: "7", accessToken: "access-token", demoExpiresAt: 1234 });
     });
 
     it("resolves the user via the backend on Google sign-in", async () => {

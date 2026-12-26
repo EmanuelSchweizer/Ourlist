@@ -140,4 +140,40 @@ describe("", () => {
         expect(response.status).toBe(307)
         expect(response.headers.get("location")).toBe(`https://localhost/signIn?callbackUrl=${encodeURIComponent(path)}`)
     })
+
+    describe("demo session", () => {
+        const sessionCookie = "__Secure-next-auth.session-token";
+
+        const requestDemo = async (path: string, demoExpiresAt: number) => {
+            mockGetToken.mockResolvedValue({ userId: "7", demoExpiresAt } as JWT)
+            mockFetch.mockResolvedValue({
+                headers: { getSetCookie: () => [`${sessionCookie}=refreshed; Path=/; Secure`] }
+            } as unknown as Response)
+            return middleware(new NextRequest(`https://localhost${path}`, {
+                headers: { cookie: `${sessionCookie}=abc` },
+            }))
+        }
+
+        it("lets a running demo through", async () => {
+            const response = await requestDemo("/", Date.now() + 60_000)
+
+            expect(response.status).toBe(200)
+        })
+
+        it("signs an expired demo out and redirects to the sign in page", async () => {
+            const response = await requestDemo("/", Date.now() - 1000)
+
+            expect(response.headers.get("location")).toBe("https://localhost/signIn?callbackUrl=%2F")
+            expect(response.headers.getSetCookie()).toEqual([
+                expect.stringMatching(new RegExp(`^${sessionCookie}=;.*Max-Age=0.*Secure`, "i")),
+            ])
+        })
+
+        it("shows the sign in page to an expired demo instead of redirecting into the app", async () => {
+            const response = await requestDemo("/signIn", Date.now() - 1000)
+
+            expect(response.status).toBe(200)
+            expect(response.headers.get("set-cookie")).toContain(`${sessionCookie}=;`)
+        })
+    })
 })

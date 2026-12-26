@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
+import { getToken, type JWT } from "next-auth/jwt";
 
 const PUBLIC_PATHS = ["/signIn", "/signUp"];
 
@@ -18,6 +18,19 @@ function isPublicPath(pathname: string): boolean {
 
 function needsFreshToken(pathname: string): boolean {
     return SERVER_FETCH_PATHS.some((p) => (p === "/" ? pathname === "/" : pathname.startsWith(p)));
+}
+
+// The API deletes a demo user after this time, so its session must end with it.
+function isExpiredDemo(token: JWT | null): boolean {
+    return !!token?.demoExpiresAt && Date.now() >= token.demoExpiresAt;
+}
+
+function expireSessionCookies(request: NextRequest, response: NextResponse) {
+    for (const { name } of request.cookies.getAll()) {
+        // A large session is split into numbered cookies.
+        if (!name.includes("next-auth.session-token")) continue;
+        response.cookies.set(name, "", { maxAge: 0, path: "/", secure: name.startsWith("__Secure-") });
+    }
 }
 
 export async function middleware(request: NextRequest) {
@@ -50,7 +63,9 @@ export async function middleware(request: NextRequest) {
         }
     }
 
-    const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
+    const storedToken = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET });
+    const isDemoOver = isExpiredDemo(storedToken);
+    const token = isDemoOver ? null : storedToken;
 
     let response: NextResponse;
 
@@ -67,6 +82,12 @@ export async function middleware(request: NextRequest) {
         response = isAdmin ? NextResponse.next({ request }) : NextResponse.redirect(new URL("/", request.url));
     } else {
         response = NextResponse.next({ request });
+    }
+
+    // The refreshed cookies would sign the expired demo in again.
+    if (isDemoOver) {
+        expireSessionCookies(request, response);
+        return response;
     }
 
     // Forward the session endpoint's Set-Cookie headers verbatim. Re-setting them via
