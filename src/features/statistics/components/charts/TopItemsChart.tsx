@@ -1,6 +1,6 @@
 import { Bar } from "react-chartjs-2"
-import { ItemCount } from "../computeStatistics"
-import { describeValues } from "../formatStatistics"
+import { ItemCount } from "../../lib/computeStatistics"
+import { describeValues } from "../../lib/formatStatistics"
 import { barValuePlugin, themeColor } from "./chartSetup"
 import { ChartCard } from "./ChartCard"
 
