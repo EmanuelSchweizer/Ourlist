@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { ShoppingList } from "@/types"
-import { countWeeklyPurchases } from "../../weeklyPurchases"
+import { countWeeklyPurchases } from "../../../lib/weeklyPurchases"
 
 const WEEKS = 7
 const MAX_BAR_PX = 44
