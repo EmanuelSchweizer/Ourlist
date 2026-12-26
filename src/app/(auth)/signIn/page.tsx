@@ -2,8 +2,7 @@ import { SignInForm } from "@/features/auth/components/forms/SignInForm";
 import { GoogleSignInButton } from "@/features/auth/components/GoogleSignInButton";
 import { AuthCard } from "@/features/auth/components/AuthCard";
 import { DemoSignInButton } from "@/features/auth/components/DemoSignInButton";
-import { AUTH_LINK_CLASSES } from "@/features/auth/components/authStyles";
-import Link from "next/link";
+import { SignUpLink } from "@/features/auth/components/SignUpLink";
 
 export const SignInPage = () => {
     return (
@@ -13,9 +12,7 @@ export const SignInPage = () => {
             <SignInForm />
             <p className="mt-2 text-center text-sm font-medium text-muted">
                 New here?{" "}
-                <Link href="/signUp" className={AUTH_LINK_CLASSES}>
-                    Create an account
-                </Link>
+                <SignUpLink />
             </p>
             <DemoSignInButton />
         </AuthCard>
